@@ -327,16 +327,19 @@
     </header>
 
     <div class="px-5 -mt-12">
-      <div class="royal-card text-white rounded-2xl p-5 shadow-xl border border-blue-400/30 relative overflow-hidden">
+      <div onclick="toggleBalanceVisibility()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBalanceVisibility();}"
+        class="royal-card text-white rounded-2xl p-5 shadow-xl border border-blue-400/30 relative overflow-hidden cursor-pointer select-none">
         <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <p class="text-xs text-blue-200 font-medium">আপনার বর্তমান ব্যালেন্স (Wallet Balance)</p>
             <div class="flex items-center gap-2 mt-1">
-              <span class="text-2xl font-extrabold tracking-tight">৳ <span id="dashBalance">0.00</span></span>
+              <span id="dashBalanceDisplay" class="text-2xl font-extrabold tracking-tight">ব্যালেন্স দেখতে ট্যাপ করুন</span>
+              <span id="dashBalance" class="hidden">0.00</span>
             </div>
+            <p id="tapBalanceHint" class="text-[10px] text-blue-200/90 mt-1"><i class="fa-regular fa-eye mr-1"></i>ব্যালেন্স দেখতে ট্যাপ করুন</p>
           </div>
-          <button onclick="openAddMoneyModal()" class="bg-white text-blue-800 hover:bg-blue-50 font-bold text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition active:scale-95">
+          <button type="button" onclick="event.stopPropagation(); openAddMoneyModal()" class="bg-white text-blue-800 hover:bg-blue-50 font-bold text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition active:scale-95 shrink-0">
             <i class="fa-solid fa-circle-plus text-blue-600"></i> Add Money
           </button>
         </div>
@@ -416,7 +419,7 @@
         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
           <span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> লেনদেনের ইতিহাস (Transactions)
         </h3>
-        <button onclick="clearUserHistory()" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg font-semibold border border-red-200 transition">
+        <button type="button" id="clearHistoryBtn" onclick="clearUserHistory()" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg font-semibold border border-red-200 transition">
           <i class="fa-solid fa-trash-can mr-1"></i>Clear History
         </button>
       </div>
@@ -606,7 +609,7 @@
           </div>
           <h3 class="font-bold text-lg text-blue-900" id="recBrandName">প্রবাসী রেমিটেন্স</h3>
           <p class="text-[11px] text-slate-500">Official Transaction Receipt</p>
-          <span id="recStatusBadge" class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">APPROVED</span>
+          <span id="recStatusBadge" class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">COMPLETED</span>
         </div>
         <div class="space-y-2 text-xs">
           <div class="flex justify-between"><span class="text-slate-500">Receipt ID:</span><span class="font-bold text-slate-800" id="recId">#TXN12345</span></div>
@@ -615,6 +618,7 @@
           <div class="flex justify-between"><span class="text-slate-500">Service / Type:</span><span class="font-bold text-blue-700" id="recService">-</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Provider / Method:</span><span class="font-semibold text-slate-800" id="recProvider">-</span></div>
           <div class="flex justify-between"><span class="text-slate-500">Account / TrxID:</span><span class="font-semibold text-slate-800" id="recTarget">-</span></div>
+          <div id="recNoteRow" class="hidden justify-between gap-2"><span class="text-slate-500 shrink-0">Reject Note:</span><span class="font-semibold text-red-600 text-right" id="recNoteText">-</span></div>
           <div class="border-t border-dashed border-slate-300 pt-2 flex justify-between text-sm">
             <span class="font-bold text-slate-700">Total Amount:</span>
             <span class="font-extrabold text-blue-800">৳ <span id="recAmount">0.00</span></span>
@@ -633,6 +637,34 @@
           Close
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SEND SMS MODAL -->
+  <div id="adminSmsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="royal-gradient text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-sm"><i class="fa-solid fa-comment-sms mr-2"></i>Send SMS to User</h3>
+        <button onclick="closeModal('adminSmsModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitAdminUserSms(event)" class="p-5 space-y-3">
+        <input type="hidden" id="smsTargetMobile" />
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-xs space-y-0.5">
+          <p class="font-bold text-blue-900" id="smsTargetInfo">User Name</p>
+          <p class="text-slate-600 font-mono" id="smsTargetIdAndPhone">ID: - | Phone: -</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">SMS বার্তা লিখুন (সরাসরি User Inbox-এ যাবে)</label>
+          <textarea id="adminSmsTextInput" rows="3" required placeholder="আপনার SMS মেসেজ লিখুন..."
+            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('adminSmsModal')" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold">
+            <i class="fa-solid fa-paper-plane mr-1"></i>Send SMS
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -698,9 +730,22 @@
       </div>
 
       <div class="flex gap-2 overflow-x-auto pb-1">
-        <button onclick="switchAdminTab('orders')" id="admTab_orders" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0">All Orders</button>
-        <button onclick="switchAdminTab('addmoney')" id="admTab_addmoney" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Add Money Requests</button>
-        <button onclick="switchAdminTab('support')" id="admTab_support" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Customer Service <span id="admSupportCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px]">0</span></button>
+        <button onclick="switchAdminTab('orders')" id="admTab_orders" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0 inline-flex items-center gap-1.5">
+          <span>All Orders</span>
+          <span id="admBadge_orders" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span>
+        </button>
+        <button onclick="switchAdminTab('addmoney')" id="admTab_addmoney" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0 inline-flex items-center gap-1.5">
+          <span>Add Money Requests</span>
+          <span id="admBadge_addmoney" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span>
+        </button>
+        <button onclick="switchAdminTab('users')" id="admTab_users" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0 inline-flex items-center gap-1.5">
+          <span>Users</span>
+          <span id="admBadge_users" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span>
+        </button>
+        <button onclick="switchAdminTab('support')" id="admTab_support" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0 inline-flex items-center gap-1.5">
+          <span>Customer Service</span>
+          <span id="admSupportCountBadge" class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold leading-none">0</span>
+        </button>
         <button onclick="switchAdminTab('logos')" id="admTab_logos" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Operators & Logos</button>
         <button onclick="switchAdminTab('channels')" id="admTab_channels" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Payment Channels</button>
         <button onclick="switchAdminTab('banners')" id="admTab_banners" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Banners & Marquee</button>
@@ -708,9 +753,14 @@
       </div>
 
       <div id="admView_orders" class="adm-view bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-slate-800 text-sm">সকল কাস্টমার অর্ডার</h3>
-          <span class="text-[11px] text-slate-500">Approve / Reject করলে ইউজার নোটিফিকেশন পাবে</span>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm">সকল কাস্টমার অর্ডার</h3>
+            <span class="text-[11px] text-slate-500">Approve / Reject করলে ইউজার নোটিফিকেশন পাবে</span>
+          </div>
+          <button type="button" onclick="clearAllAdminOrders()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition">
+            <i class="fa-solid fa-trash-can mr-1"></i>Clear All Orders
+          </button>
         </div>
         <div id="adminOrdersList" class="space-y-3"></div>
       </div>
@@ -718,6 +768,14 @@
       <div id="admView_addmoney" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
         <h3 class="font-bold text-slate-800 text-sm">অ্যাড মানি রিকোয়েস্ট</h3>
         <div id="adminAddMoneyList" class="space-y-3"></div>
+      </div>
+
+      <div id="admView_users" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-sm">রেজিস্টার্ড ইউজার লিস্ট (User ID, Number & SMS)</h3>
+          <span class="text-[11px] text-slate-500">SMS বাটন থেকে ইউজারের Inbox-এ মেসেজ পাঠান</span>
+        </div>
+        <div id="adminUsersList" class="space-y-3"></div>
       </div>
 
       <div id="admView_support" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
@@ -822,11 +880,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200">
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-700">Telegram Bot Token</label>
-            <input type="text" id="cfgTelegramToken" value="9221248609:AAHfY_D5ylZNuzJURLN2j4wanI" placeholder="Bot Token" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
+            <input type="text" id="cfgTelegramToken" value="" placeholder="BotFather থেকে নেওয়া Bot Token" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-bold text-slate-700">Telegram Chat ID</label>
-            <input type="text" id="cfgTelegramChatId" value="8660155845" placeholder="Chat ID" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
+            <input type="text" id="cfgTelegramChatId" value="" placeholder="আপনার Telegram Chat ID" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
           </div>
           <div class="sm:col-span-2 flex items-center justify-between gap-2 pt-1">
             <span id="tgSyncStatusText" class="text-[11px] text-slate-600">নতুন অর্ডার ও Add Money আসলে Telegram-এ অ্যালার্ট যাবে।</span>
@@ -839,14 +897,14 @@
         <div class="space-y-2">
           <label class="block text-xs font-bold text-slate-700">Firebase Config JSON</label>
           <textarea id="cfgFirebaseJson" rows="5" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono">{
-  "apiKey": "AIzaSyDujLjZHcMDaDdv1PRbZnS3HGJK9bJVzis",
-  "authDomain": "probashi-60f30.firebaseapp.com",
-  "databaseURL": "https://probashi-60f30-default-rtdb.firebaseio.com",
-  "projectId": "probashi-60f30",
-  "storageBucket": "probashi-60f30.firebasestorage.app",
-  "messagingSenderId": "115925787613",
-  "appId": "1:115925787613:web:4f47d1639efd7e48454c34",
-  "measurementId": "G-G4880GG3ZK"
+  "apiKey": "",
+  "authDomain": "",
+  "databaseURL": "",
+  "projectId": "",
+  "storageBucket": "",
+  "messagingSenderId": "",
+  "appId": "",
+  "measurementId": ""
 }</textarea>
         </div>
 
@@ -883,16 +941,19 @@
     const ADMIN_PASS = "4518156";
 
     let ADMIN_WHATSAPP = "8801736053250";
-    let TELEGRAM_BOT_TOKEN = "9221248609:AAHfY_D5ylZNuzJURLN2j4wanI";
-    let TELEGRAM_CHAT_ID = "8660155845";
+    let TELEGRAM_BOT_TOKEN = "";
+    let TELEGRAM_CHAT_ID = "";
     let telegramPollTimer = null;
-    let lastTelegramUpdateId = 0;
+    let lastTelegramUpdateId = Number(localStorage.getItem("bdTelecomLastTgUpdateId") || "0") || 0;
+    let isPollingTelegram = false;
+    const processedTelegramCallbacks = new Set();
 
     let firebaseDb = null;
     let firebaseAuth = null;
     let isRemoteSyncing = false;
 
     let currentUser = null;
+    let isBalanceVisible = false;
     let generatedResetCode = null;
     let resetTargetEmail = null;
     let pendingRegistrationData = null;
@@ -937,12 +998,27 @@
       users: {},
       transactions: [],
       supportMessages: [],
-      telegramBotToken: "9221248609:AAHfY_D5ylZNuzJURLN2j4wanI",
-      telegramChatId: "8660155845"
+      telegramBotToken: "",
+      telegramChatId: ""
     };
 
     function structuredCloneSafe(obj) {
       return JSON.parse(JSON.stringify(obj));
+    }
+
+    function ensureUserIds() {
+      if (!appData.users || typeof appData.users !== "object") appData.users = {};
+      let idx = 1;
+      Object.keys(appData.users).forEach((key) => {
+        const u = appData.users[key];
+        if (!u) return;
+        if (!u.mobile) u.mobile = key;
+        if (!u.userId) {
+          const digits = String(u.mobile || "").replace(/\D/g, "").slice(-4).padStart(4, "0");
+          u.userId = `USR-${100 + idx}-${digits}`;
+        }
+        idx++;
+      });
     }
 
     function loadInitialAppData() {
@@ -967,8 +1043,10 @@
     }
 
     let appData = loadInitialAppData();
+    ensureUserIds();
 
     function saveData(skipRemote = false) {
+      ensureUserIds();
       localStorage.setItem("bdTelecomData", JSON.stringify(appData));
       if (firebaseDb && !skipRemote && !isRemoteSyncing) {
         firebaseDb.ref("telecomApp").set(appData).catch(err => console.error("Firebase sync error:", err));
@@ -996,12 +1074,44 @@
       m.classList.remove("flex");
     }
 
+    // ==================== BALANCE TAP TO SHOW ====================
+    function toggleBalanceVisibility() {
+      isBalanceVisible = !isBalanceVisible;
+      renderBalanceDisplay();
+    }
+
+    function renderBalanceDisplay() {
+      const valNum = Number(currentUser?.balance || 0).toFixed(2);
+      const hiddenSpan = document.getElementById("dashBalance");
+      const displaySpan = document.getElementById("dashBalanceDisplay");
+      const hintEl = document.getElementById("tapBalanceHint");
+      const t = translations[currentLang] || translations.bn;
+
+      if (hiddenSpan) hiddenSpan.innerText = valNum;
+      if (displaySpan) {
+        if (isBalanceVisible) {
+          displaySpan.innerText = `৳ ${valNum}`;
+        } else {
+          displaySpan.innerText = t.tapToShowBalance;
+        }
+      }
+      if (hintEl) {
+        hintEl.innerHTML = isBalanceVisible
+          ? (currentLang === "en"
+              ? `<i class="fa-regular fa-eye-slash mr-1"></i>Tap to hide balance`
+              : `<i class="fa-regular fa-eye-slash mr-1"></i>ব্যালেন্স লুকাতে ট্যাপ করুন`)
+          : (currentLang === "en"
+              ? `<i class="fa-regular fa-eye mr-1"></i>Tap to show balance`
+              : `<i class="fa-regular fa-eye mr-1"></i>ব্যালেন্স দেখতে ট্যাপ করুন`);
+      }
+    }
+
     // ==================== TELEGRAM FUNCTIONS ====================
     function getTelegramCredentials() {
       const inpToken = document.getElementById("cfgTelegramToken")?.value?.trim();
       const inpChat = document.getElementById("cfgTelegramChatId")?.value?.trim();
-      const token = (inpToken || TELEGRAM_BOT_TOKEN || appData.telegramBotToken || defaultAppData.telegramBotToken || "").trim();
-      const chatId = (inpChat || TELEGRAM_CHAT_ID || appData.telegramChatId || defaultAppData.telegramChatId || "").trim();
+      const token = (inpToken || TELEGRAM_BOT_TOKEN || appData.telegramBotToken || "").trim();
+      const chatId = (inpChat || TELEGRAM_CHAT_ID || appData.telegramChatId || "").trim();
       TELEGRAM_BOT_TOKEN = token;
       TELEGRAM_CHAT_ID = chatId;
       return { token, chatId };
@@ -1030,7 +1140,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: "✅ *Telegram Bot Connected*\nপ্রবাসী রেমিটেন্স অ্যাডমিন প্যানেলের সাথে সিঙ্ক সফল হয়েছে।"
+          text: "✅ Telegram Bot Connected\nপ্রবাসী রেমিটেন্স অ্যাডমিন প্যানেলের সাথে সিঙ্ক সফল হয়েছে।"
         })
       })
         .then(r => r.json())
@@ -1052,22 +1162,33 @@
         });
     }
 
-    function sendTelegramTransactionAlert(tx) {
-      const { token, chatId } = getTelegramCredentials();
-      if (!token || !chatId) return;
-
+    function buildTelegramAlertText(tx, overrideStatus = null, overrideReason = null) {
       const isAdd = tx.type === "Add Money";
-      const lines = [
-        isAdd ? "💰 New Add Money Request" : "🛒 New Customer Order",
+      const rawStatus = overrideStatus || tx.status;
+      const statusDisplay = (rawStatus === "Approved" || rawStatus === "Completed")
+        ? "Completed"
+        : (rawStatus === "Rejected" ? "Rejected" : "Pending");
+      const reasonText = overrideReason !== null ? overrideReason : (tx.rejectNote || "");
+
+      return [
+        isAdd ? "💰 Add Money Request" : "🛒 Customer Order",
         `🆔 ID: #${tx.id}`,
         `👤 Customer: ${tx.userName} (${tx.userMobile})`,
         `📌 Type: ${tx.type} (${tx.provider})`,
         isAdd ? `💳 TrxID: ${tx.trxId} | Sender: ${tx.target}` : `📱 Target: ${tx.target}`,
         `💵 Amount: ৳${tx.amount}`,
         tx.note ? `📝 Note: ${tx.note}` : "",
-        `⏳ Status: ${tx.status}`
+        rawStatus === "Rejected" && reasonText ? `🚫 Reject Reason: ${reasonText}` : "",
+        `📌 Status: ${statusDisplay}`
       ].filter(Boolean).join("\n");
+    }
 
+    function sendTelegramTransactionAlert(tx) {
+      const { token, chatId } = getTelegramCredentials();
+      if (!token || !chatId) return;
+
+      const isAdd = tx.type === "Add Money";
+      const lines = buildTelegramAlertText(tx, "Pending");
       const cbApprove = isAdd ? `add_approve:${tx.id}` : `ord_approve:${tx.id}`;
       const cbReject = isAdd ? `add_reject:${tx.id}` : `ord_reject:${tx.id}`;
 
@@ -1087,12 +1208,85 @@
       }).catch(() => {});
     }
 
+    function answerTelegramCallbackNow(token, callbackQueryId, text = "Completed!") {
+      if (!token || !callbackQueryId) return Promise.resolve();
+      const params = new URLSearchParams({
+        callback_query_id: String(callbackQueryId),
+        text: text,
+        show_alert: "false"
+      });
+      return fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/answerCallbackQuery?${params.toString()}`, {
+        method: "POST",
+        keepalive: true
+      }).catch(() => {});
+    }
+
+    function updateTelegramMessageToCompleted(token, cbQuery, tx, newStatus, rejectNote = "") {
+      const msg = cbQuery?.message;
+      const chatId = msg?.chat?.id || TELEGRAM_CHAT_ID;
+      const messageId = msg?.message_id;
+      if (!token || !chatId || !messageId) return;
+
+      const isCompleted = newStatus === "Approved" || newStatus === "Completed";
+      const finalBtnText = isCompleted ? "✅ Completed" : "❌ Rejected";
+      const updatedMarkup = JSON.stringify({
+        inline_keyboard: [[
+          { text: finalBtnText, callback_data: "done_noop" }
+        ]]
+      });
+
+      const markupParams = new URLSearchParams({
+        chat_id: String(chatId),
+        message_id: String(messageId),
+        reply_markup: updatedMarkup
+      });
+
+      fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/editMessageReplyMarkup?${markupParams.toString()}`, {
+        method: "POST",
+        keepalive: true
+      })
+        .then(() => {
+          const updatedText = tx
+            ? buildTelegramAlertText(tx, newStatus, rejectNote)
+            : (msg.text || "").replace(/📌 Status:.*$/m, `📌 Status: ${isCompleted ? "Completed" : "Rejected"}`);
+
+          if (updatedText && updatedText !== msg.text) {
+            const textParams = new URLSearchParams({
+              chat_id: String(chatId),
+              message_id: String(messageId),
+              text: updatedText,
+              reply_markup: updatedMarkup
+            });
+            return fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/editMessageText?${textParams.toString()}`, {
+              method: "POST",
+              keepalive: true
+            }).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+
+    function sendTelegramRejectNotePrompt(token, chatId, txId) {
+      if (!token || !chatId || !txId) return;
+      fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: `✍️ Order #${txId} Reject হয়েছে। Reject Note দিতে চাইলে এই মেসেজে রিপ্লাই দিয়ে কারণ লিখুন:`,
+          reply_markup: { force_reply: true, selective: true }
+        })
+      }).catch(() => {});
+    }
+
     function sendTelegramStatusNotice(tx, newStatus) {
       const { token, chatId } = getTelegramCredentials();
       if (!token || !chatId) return;
 
-      const statusText = newStatus === "Approved" ? "✅ Approved (Completed)" : "❌ Rejected";
-      const msg = `🔔 Status Updated\n🆔 ID: #${tx.id}\n👤 User: ${tx.userName} (${tx.userMobile})\n💵 Amount: ৳${tx.amount}\n📌 New Status: ${statusText}`;
+      const isCompleted = newStatus === "Approved" || newStatus === "Completed";
+      const statusText = isCompleted ? "✅ Completed" : "❌ Rejected";
+      const reasonLine = (!isCompleted && tx.rejectNote) ? `\n🚫 Reject Note: ${tx.rejectNote}` : "";
+      const msg = `🔔 Status Updated\n🆔 ID: #${tx.id}\n👤 User: ${tx.userName} (${tx.userMobile})\n💵 Amount: ৳${tx.amount}${reasonLine}\n📌 Status: ${statusText}`;
 
       fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
         method: "POST",
@@ -1115,9 +1309,14 @@
 
     function pollTelegramUpdates() {
       const { token } = getTelegramCredentials();
-      if (!token) return;
+      if (!token || isPollingTelegram) return;
+      isPollingTelegram = true;
 
-      fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?offset=${lastTelegramUpdateId + 1}&timeout=0`)
+      const offsetParam = lastTelegramUpdateId > 0 ? `?offset=${lastTelegramUpdateId + 1}&timeout=0` : `?timeout=0`;
+
+      fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates${offsetParam}`, {
+        cache: "no-store"
+      })
         .then(res => res.json())
         .then(data => {
           if (!data?.ok || !Array.isArray(data.result)) return;
@@ -1126,21 +1325,62 @@
           data.result.forEach(upd => {
             if (typeof upd.update_id === "number" && upd.update_id > lastTelegramUpdateId) {
               lastTelegramUpdateId = upd.update_id;
+              localStorage.setItem("bdTelecomLastTgUpdateId", String(lastTelegramUpdateId));
             }
+
+            if (upd.message?.text) {
+              const replyToText = upd.message.reply_to_message?.text || "";
+              const match = replyToText.match(/Order\s+#([A-Z0-9]+)\s+Reject/i);
+              if (match && match[1]) {
+                const targetTxId = match[1];
+                const noteText = upd.message.text.trim();
+                const txIdx = (appData.transactions || []).findIndex(t => t?.id === targetTxId);
+                if (txIdx !== -1 && noteText) {
+                  appData.transactions[txIdx].rejectNote = noteText;
+                  const ord = appData.transactions[txIdx];
+                  addUserNotification(ord.userMobile, `অর্ডার #${ord.id} Reject Note`, `কারণ: ${noteText}`);
+                  changed = true;
+                }
+              }
+            }
+
             if (upd.callback_query?.data) {
               const cb = upd.callback_query;
-              const [action, txId] = String(cb.data).split(":");
+              const cbId = String(cb.id || "");
+              const rawData = String(cb.data);
 
-              if (action === "ord_approve" && txId) { updateOrderStatus(txId, "Approved"); changed = true; }
-              else if (action === "ord_reject" && txId) { updateOrderStatus(txId, "Rejected"); changed = true; }
-              else if (action === "add_approve" && txId) { processAddMoney(txId, "Approved"); changed = true; }
-              else if (action === "add_reject" && txId) { processAddMoney(txId, "Rejected"); changed = true; }
+              if (cbId && processedTelegramCallbacks.has(cbId)) return;
+              if (cbId) processedTelegramCallbacks.add(cbId);
 
-              fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/answerCallbackQuery`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ callback_query_id: cb.id, text: "Status updated!", show_alert: false })
-              }).catch(() => {});
+              if (rawData === "done_noop") {
+                answerTelegramCallbackNow(token, cb.id, "Completed");
+                return;
+              }
+
+              const [action, txId] = rawData.split(":");
+              const foundTx = (appData.transactions || []).find(t => t?.id === txId);
+              const isApproveAction = action === "ord_approve" || action === "add_approve";
+              const isRejectAction = action === "ord_reject" || action === "add_reject";
+              const defaultRejectNote = (foundTx && !foundTx.rejectNote) ? "Rejected via Telegram" : (foundTx?.rejectNote || "");
+
+              answerTelegramCallbackNow(token, cb.id, isApproveAction ? "Completed!" : "Rejected!");
+              updateTelegramMessageToCompleted(token, cb, foundTx, isApproveAction ? "Approved" : "Rejected", defaultRejectNote);
+
+              if (action === "ord_approve" && txId) {
+                updateOrderStatus(txId, "Approved", { skipTelegramNotice: true });
+                changed = true;
+              } else if (action === "ord_reject" && txId) {
+                updateOrderStatus(txId, "Rejected", { skipTelegramNotice: true, rejectNote: defaultRejectNote });
+                sendTelegramRejectNotePrompt(token, cb.message?.chat?.id || TELEGRAM_CHAT_ID, txId);
+                changed = true;
+              } else if (action === "add_approve" && txId) {
+                processAddMoney(txId, "Approved", { skipTelegramNotice: true });
+                changed = true;
+              } else if (action === "add_reject" && txId) {
+                processAddMoney(txId, "Rejected", { skipTelegramNotice: true, rejectNote: defaultRejectNote });
+                sendTelegramRejectNotePrompt(token, cb.message?.chat?.id || TELEGRAM_CHAT_ID, txId);
+                changed = true;
+              }
             }
           });
 
@@ -1155,13 +1395,16 @@
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          isPollingTelegram = false;
+        });
     }
 
     function startTelegramPolling() {
       if (telegramPollTimer) clearInterval(telegramPollTimer);
       pollTelegramUpdates();
-      telegramPollTimer = setInterval(pollTelegramUpdates, 5000);
+      telegramPollTimer = setInterval(pollTelegramUpdates, 600);
     }
 
     // ==================== GMAIL / GOOGLE LOGIN ====================
@@ -1186,6 +1429,7 @@
         const derivedName = (displayName || cleanEmail.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase())) || "Gmail User";
         if (!appData.users[syntheticMobile]) {
           appData.users[syntheticMobile] = {
+            userId: "USR-" + Math.floor(1000 + Math.random() * 9000),
             name: derivedName,
             mobile: syntheticMobile,
             email: cleanEmail,
@@ -1211,6 +1455,7 @@
 
       rememberDeviceGmail(cleanEmail, userObj.name, userObj.mobile);
       currentUser = userObj;
+      isBalanceVisible = false;
 
       if (remember) {
         localStorage.setItem("bdTelecomRememberedUser", userObj.mobile);
@@ -1354,25 +1599,29 @@
         try { emailjs.init(savedCfg.emailPublic); } catch {}
       }
 
-      const activeFirebaseJson = (savedCfg.firebaseJson || document.getElementById("cfgFirebaseJson")?.value || "").trim();
+      const activeFirebaseJson = (savedCfg.firebaseJson || "").trim();
       if (activeFirebaseJson) {
         document.getElementById("cfgFirebaseJson").value = activeFirebaseJson;
         connectFirebase(activeFirebaseJson);
       }
 
       const rememberedMobile = localStorage.getItem("bdTelecomRememberedUser");
+      const rememberedPass = localStorage.getItem("bdTelecomRememberedPass") || "";
       if (rememberedMobile && appData.users?.[rememberedMobile]) {
-        currentUser = appData.users[rememberedMobile];
-        showUserDashboard();
+        document.getElementById("loginMobile").value = rememberedMobile;
+        document.getElementById("loginPassword").value = rememberedPass;
+        document.getElementById("rememberMeCheck").checked = true;
       } else {
         document.getElementById("loginMobile").value = "";
         document.getElementById("loginPassword").value = "";
+        document.getElementById("rememberMeCheck").checked = false;
       }
     }
 
     function connectFirebase(jsonStr) {
       try {
         const cfg = JSON.parse(jsonStr);
+        if (!cfg || !cfg.apiKey || !cfg.databaseURL) return;
         if (!firebase.apps.length) firebase.initializeApp(cfg);
         firebaseAuth = firebase.auth();
         firebaseDb = firebase.database();
@@ -1402,6 +1651,7 @@
               telegramBotToken: val.telegramBotToken || TELEGRAM_BOT_TOKEN,
               telegramChatId: val.telegramChatId || TELEGRAM_CHAT_ID
             };
+            ensureUserIds();
             TELEGRAM_BOT_TOKEN = appData.telegramBotToken;
             TELEGRAM_CHAT_ID = appData.telegramChatId;
             localStorage.setItem("bdTelecomData", JSON.stringify(appData));
@@ -1572,7 +1822,9 @@
       }
 
       const { name, mobile, email, password } = pendingRegistrationData;
+      const tailDigits = mobile.replace(/\D/g, "").slice(-4).padStart(4, "0");
       appData.users[mobile] = {
+        userId: `USR-${Math.floor(100 + Math.random() * 899)}-${tailDigits}`,
         name, mobile, email, password,
         emailVerified: true,
         balance: 0,
@@ -1607,11 +1859,16 @@
       }
 
       currentUser = user;
+      isBalanceVisible = false;
       if (user.email) rememberDeviceGmail(user.email, user.name, user.mobile);
-      if (remember) localStorage.setItem("bdTelecomRememberedUser", mobile);
-      else {
+      if (remember) {
+        localStorage.setItem("bdTelecomRememberedUser", mobile);
+        localStorage.setItem("bdTelecomRememberedPass", password);
+      } else {
         localStorage.removeItem("bdTelecomRememberedUser");
-        document.getElementById("loginForm").reset();
+        localStorage.removeItem("bdTelecomRememberedPass");
+        document.getElementById("loginMobile").value = "";
+        document.getElementById("loginPassword").value = "";
       }
       showToast(`স্বাগতম, ${user.name}!`, "success");
       showUserDashboard();
@@ -1619,9 +1876,14 @@
 
     function logoutUser() {
       currentUser = null;
-      localStorage.removeItem("bdTelecomRememberedUser");
+      isBalanceVisible = false;
+      const hasRemember = !!localStorage.getItem("bdTelecomRememberedUser");
       if (firebaseAuth) firebaseAuth.signOut().catch(() => {});
-      document.getElementById("loginForm").reset();
+      if (!hasRemember) {
+        document.getElementById("loginMobile").value = "";
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("rememberMeCheck").checked = false;
+      }
       document.getElementById("regStep1Form").reset();
       resetRegistrationSteps();
       document.getElementById("userDashboard").classList.add("hidden");
@@ -1677,7 +1939,7 @@
       updateNotificationBadge();
       document.getElementById("dashUserName").innerText = currentUser.name;
       document.getElementById("dashUserMobile").innerText = currentUser.mobile;
-      document.getElementById("dashBalance").innerText = Number(currentUser.balance || 0).toFixed(2);
+      renderBalanceDisplay();
       document.getElementById("dashMarqueeText").innerText = appData.marquee || "";
       renderBanners();
       renderPartnerLogos();
@@ -1733,9 +1995,12 @@
         return;
       }
       list.innerHTML = myTx.slice().reverse().map(tx => {
-        const badgeColor = tx.status === "Approved"
+        const isDone = tx.status === "Approved" || tx.status === "Completed";
+        const isRej = tx.status === "Rejected";
+        const statusText = isDone ? "Completed" : (isRej ? "Rejected" : "Pending");
+        const badgeColor = isDone
           ? "bg-emerald-100 text-emerald-700"
-          : tx.status === "Rejected"
+          : isRej
           ? "bg-red-100 text-red-700"
           : "bg-amber-100 text-amber-700";
         return `
@@ -1743,9 +2008,10 @@
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-xs text-slate-800">${tx.type} - ${tx.provider}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${tx.status}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${statusText}</span>
               </div>
               <p class="text-[11px] text-slate-500">${tx.type === 'Add Money' ? 'TrxID: ' + tx.trxId : 'Number: ' + tx.target}</p>
+              ${isRej && tx.rejectNote ? `<p class="text-[10px] text-red-600 font-semibold">Reason: ${tx.rejectNote}</p>` : ''}
               <p class="text-[10px] text-slate-400">${tx.date}</p>
             </div>
             <div class="text-right space-y-1.5">
@@ -1952,6 +2218,8 @@
     function openReceiptModal(txId) {
       const tx = (appData.transactions || []).find(t => t?.id === txId);
       if (!tx) return;
+      const isDone = tx.status === "Approved" || tx.status === "Completed";
+      const isRej = tx.status === "Rejected";
       document.getElementById("recId").innerText = "#" + tx.id;
       document.getElementById("recDate").innerText = tx.date;
       document.getElementById("recCustomer").innerText = `${tx.userName} (${tx.userMobile})`;
@@ -1959,11 +2227,21 @@
       document.getElementById("recProvider").innerText = tx.provider;
       document.getElementById("recTarget").innerText = tx.type === "Add Money" ? `${tx.target} (TrxID: ${tx.trxId})` : tx.target;
       document.getElementById("recAmount").innerText = Number(tx.amount).toFixed(2);
+      const noteRow = document.getElementById("recNoteRow");
+      const noteText = document.getElementById("recNoteText");
+      if (isRej && tx.rejectNote) {
+        noteRow.classList.remove("hidden");
+        noteRow.classList.add("flex");
+        noteText.innerText = tx.rejectNote;
+      } else {
+        noteRow.classList.add("hidden");
+        noteRow.classList.remove("flex");
+      }
       const badge = document.getElementById("recStatusBadge");
-      badge.innerText = tx.status.toUpperCase();
-      badge.className = tx.status === "Approved"
+      badge.innerText = isDone ? "COMPLETED" : (isRej ? "REJECTED" : "PENDING");
+      badge.className = isDone
         ? "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"
-        : tx.status === "Rejected"
+        : isRej
         ? "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700"
         : "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700";
       const modal = document.getElementById("receiptModal");
@@ -1999,7 +2277,7 @@
       ctx.fillStyle = "#64748b";
       ctx.font = "16px sans-serif";
       ctx.fillText("Official Transaction Receipt", canvas.width / 2, 136);
-      const badgeColor = status.includes("APPROV") ? "#16a34a" : status.includes("REJ") ? "#dc2626" : "#d97706";
+      const badgeColor = (status.includes("COMP") || status.includes("APPROV")) ? "#16a34a" : status.includes("REJ") ? "#dc2626" : "#d97706";
       ctx.fillStyle = badgeColor;
       ctx.beginPath();
       ctx.roundRect(canvas.width / 2 - 80, 158, 160, 34, 17);
@@ -2068,34 +2346,144 @@
     function switchAdminTab(tab) {
       document.querySelectorAll(".adm-view").forEach(v => v.classList.add("hidden"));
       document.querySelectorAll(".adm-tab").forEach(b => {
-        b.className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0";
+        b.className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0 inline-flex items-center gap-1.5";
       });
       document.getElementById("admView_" + tab).classList.remove("hidden");
-      document.getElementById("admTab_" + tab).className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0";
+      document.getElementById("admTab_" + tab).className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0 inline-flex items-center gap-1.5";
     }
 
     function refreshAdminPanel() {
-      const usersCount = Object.keys(appData.users || {}).length;
+      ensureUserIds();
+      const usersList = Object.values(appData.users || {}).filter(Boolean);
+      const usersCount = usersList.length;
       const allTx = Array.isArray(appData.transactions) ? appData.transactions.filter(Boolean) : Object.values(appData.transactions || {}).filter(Boolean);
       appData.transactions = allTx;
       const orders = allTx.filter(t => t.type !== "Add Money");
       const addReqs = allTx.filter(t => t.type === "Add Money");
+      const pendingOrdCount = orders.filter(o => o.status === "Pending").length;
+      const pendingAddCount = addReqs.filter(a => a.status === "Pending").length;
+      const supportUserCount = (Array.isArray(appData.supportMessages) ? appData.supportMessages : []).filter(m => m?.sender === "user").length;
 
       document.getElementById("statUsers").innerText = usersCount;
-      document.getElementById("statPendingOrders").innerText = orders.filter(o => o.status === "Pending").length;
-      document.getElementById("statPendingAdd").innerText = addReqs.filter(a => a.status === "Pending").length;
+      document.getElementById("statPendingOrders").innerText = pendingOrdCount;
+      document.getElementById("statPendingAdd").innerText = pendingAddCount;
       document.getElementById("statTotalTx").innerText = appData.transactions.length;
+
+      if (document.getElementById("admBadge_orders")) document.getElementById("admBadge_orders").innerText = pendingOrdCount;
+      if (document.getElementById("admBadge_addmoney")) document.getElementById("admBadge_addmoney").innerText = pendingAddCount;
+      if (document.getElementById("admBadge_users")) document.getElementById("admBadge_users").innerText = usersCount;
+      if (document.getElementById("admSupportCountBadge")) document.getElementById("admSupportCountBadge").innerText = supportUserCount;
 
       if (document.getElementById("adminAppNameInput")) document.getElementById("adminAppNameInput").value = appData.appName || "প্রবাসী রেমিটেন্স";
       if (document.getElementById("adminAppLogoInput")) document.getElementById("adminAppLogoInput").value = appData.appLogo || "";
       applyAppBranding();
       document.getElementById("adminMarqueeInput").value = appData.marquee || "";
       renderAdminOrders(orders);
+      renderAdminUsersList(usersList);
       renderAdminSupportMessages();
       renderAdminAddMoney(addReqs);
       renderAdminProviders();
       renderAdminChannels();
       renderAdminBanners();
+    }
+
+    function renderAdminUsersList(usersList) {
+      const container = document.getElementById("adminUsersList");
+      if (!container) return;
+      if (!usersList.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো রেজিস্টার্ড ইউজার নেই।</p>`;
+        return;
+      }
+      container.innerHTML = usersList.map((u, i) => {
+        const uid = u.userId || `USR-${101 + i}`;
+        const phone = u.mobile || "";
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-mono font-bold text-[11px]">ID: ${uid}</span>
+                <span class="font-bold text-slate-800 text-sm">${u.name || "User"}</span>
+              </div>
+              <p class="text-slate-700 font-semibold"><i class="fa-solid fa-phone text-blue-600 mr-1"></i>Number: <span class="font-mono">${phone}</span></p>
+              <p class="text-slate-500">Email: ${u.email || "-"} | Balance: <strong class="text-emerald-700">৳${Number(u.balance || 0).toFixed(2)}</strong></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openAdminSmsModal('${encodeURIComponent(phone)}')" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs">
+                <i class="fa-solid fa-comment-sms mr-1"></i>Send SMS
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAdminSmsModal(encodedMobile) {
+      const mobile = decodeURIComponent(encodedMobile || "");
+      const user = appData.users?.[mobile];
+      if (!user) return;
+      document.getElementById("smsTargetMobile").value = mobile;
+      document.getElementById("smsTargetInfo").innerText = user.name || "User";
+      document.getElementById("smsTargetIdAndPhone").innerText = `User ID: ${user.userId || "-"} | Number: ${mobile}`;
+      document.getElementById("adminSmsTextInput").value = "";
+      const modal = document.getElementById("adminSmsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function submitAdminUserSms(e) {
+      e.preventDefault();
+      const mobile = document.getElementById("smsTargetMobile").value.trim();
+      const msg = document.getElementById("adminSmsTextInput").value.trim();
+      const user = appData.users?.[mobile];
+      if (!user || !msg) return;
+
+      const nowStr = new Date().toLocaleString();
+      const uid = user.userId || mobile;
+
+      addUserNotification(mobile, `Admin SMS (${uid})`, msg);
+
+      if (!Array.isArray(appData.supportMessages)) appData.supportMessages = [];
+      appData.supportMessages.push({
+        id: "SMS" + Date.now(),
+        sender: "admin",
+        channel: "sms",
+        userId: uid,
+        userName: user.name || "User",
+        userMobile: mobile,
+        text: `[SMS to ${uid}] ${msg}`,
+        date: nowStr
+      });
+
+      saveData();
+      closeModal("adminSmsModal");
+
+      if (currentUser && currentUser.mobile === mobile) {
+        currentUser = appData.users[mobile];
+        refreshUserDashboard();
+        if (!document.getElementById("customerSupportModal").classList.contains("hidden")) {
+          renderCustomerSupportThread();
+        }
+      }
+      if (!document.getElementById("adminPanelSection").classList.contains("hidden")) {
+        renderAdminSupportMessages();
+      }
+
+      showToast(`${user.name} (${uid}) এর Inbox-এ SMS পাঠানো হয়েছে!`, "success");
+    }
+
+    function clearAllAdminOrders() {
+      const allTx = Array.isArray(appData.transactions) ? appData.transactions : [];
+      const hasOrders = allTx.some(t => t && t.type !== "Add Money");
+      if (!hasOrders) {
+        return showToast("ক্লিয়ার করার মতো কোনো অর্ডার হিস্ট্রি নেই।", "info");
+      }
+      if (!confirm("আপনি কি All Orders-এর সব হিস্ট্রি ক্লিয়ার করতে চান?")) return;
+
+      appData.transactions = allTx.filter(t => t && t.type === "Add Money");
+      saveData();
+      refreshAdminPanel();
+      if (currentUser) refreshUserDashboard();
+      showToast("All Orders-এর সব হিস্ট্রি ক্লিয়ার করা হয়েছে!", "success");
     }
 
     function renderAdminOrders(orders) {
@@ -2114,8 +2502,14 @@
           : isRejected
           ? `<button type="button" disabled class="px-3.5 py-1.5 bg-red-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-xmark mr-1"></i>Rejected</button>`
           : `
-            <button type="button" onclick="updateOrderStatus('${ord.id}', 'Approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
-            <button type="button" onclick="updateOrderStatus('${ord.id}', 'Rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+            <div class="w-full flex flex-col gap-1.5">
+              <input type="text" id="rejectNoteInput_${ord.id}" placeholder="Reject Note (ঐচ্ছিক কারণ লিখুন)..."
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] focus:outline-none focus:border-red-500" />
+              <div class="flex gap-1.5">
+                <button type="button" onclick="updateOrderStatus('${ord.id}', 'Approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+                <button type="button" onclick="updateOrderStatus('${ord.id}', 'Rejected', { rejectNote: document.getElementById('rejectNoteInput_${ord.id}')?.value || '' })" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+              </div>
+            </div>
           `;
         return `
           <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2127,15 +2521,16 @@
               </div>
               <p class="font-bold text-slate-800">${ord.type} (${ord.provider}) — <span class="text-blue-700">৳${ord.amount}</span></p>
               <p class="text-slate-600">Target: <strong>${ord.target}</strong> ${ord.note ? '(' + ord.note + ')' : ''}</p>
+              ${ord.rejectNote ? `<p class="text-red-600 font-semibold">Reject Note: ${ord.rejectNote}</p>` : ''}
               <p class="text-slate-500">Customer: ${ord.userName} (${ord.userMobile})</p>
             </div>
-            <div class="flex flex-wrap gap-1.5">${actionButtons}</div>
+            <div class="sm:w-56">${actionButtons}</div>
           </div>
         `;
       }).join("");
     }
 
-    function updateOrderStatus(orderId, newStatus) {
+    function updateOrderStatus(orderId, newStatus, opts = {}) {
       const idx = appData.transactions.findIndex(t => t?.id === orderId);
       if (idx === -1) return;
       const ord = appData.transactions[idx];
@@ -2148,16 +2543,23 @@
         appData.users[ord.userMobile].balance = Math.max(0, Number(appData.users[ord.userMobile].balance || 0) - Number(ord.amount));
       }
 
+      if (newStatus === "Rejected") {
+        const cleanNote = String(opts.rejectNote ?? ord.rejectNote ?? "").trim();
+        appData.transactions[idx].rejectNote = cleanNote;
+      }
+
       appData.transactions[idx].status = newStatus;
-      addUserNotification(ord.userMobile, `অর্ডার ${newStatus}`, `আপনার অর্ডার #${ord.id} (${ord.type} - ${ord.provider}, ৳${ord.amount}) এখন ${newStatus}।`);
+      const statusLabel = newStatus === "Approved" ? "Completed" : newStatus;
+      const noteSuffix = (newStatus === "Rejected" && appData.transactions[idx].rejectNote) ? ` — কারণ: ${appData.transactions[idx].rejectNote}` : "";
+      addUserNotification(ord.userMobile, `অর্ডার ${statusLabel}`, `আপনার অর্ডার #${ord.id} (${ord.type} - ${ord.provider}, ৳${ord.amount}) এখন ${statusLabel}${noteSuffix}।`);
       saveData();
       refreshAdminPanel();
-      showToast(`Order #${orderId} → ${newStatus}`, "success");
+      showToast(`Order #${orderId} → ${statusLabel}`, "success");
       if (currentUser && currentUser.mobile === ord.userMobile) {
         currentUser = appData.users[ord.userMobile];
         refreshUserDashboard();
       }
-      sendTelegramStatusNotice(ord, newStatus);
+      if (!opts.skipTelegramNotice) sendTelegramStatusNotice(appData.transactions[idx], newStatus);
     }
 
     function renderAdminAddMoney(addReqs) {
@@ -2176,8 +2578,14 @@
           : isRejected
           ? `<button type="button" disabled class="px-3.5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-xmark mr-1"></i>Rejected</button>`
           : `
-            <button type="button" onclick="processAddMoney('${req.id}', 'Approved')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Verify & Approve</button>
-            <button type="button" onclick="processAddMoney('${req.id}', 'Rejected')" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold">Reject</button>
+            <div class="w-full flex flex-col gap-1.5">
+              <input type="text" id="rejectAddNoteInput_${req.id}" placeholder="Reject Note (ঐচ্ছিক কারণ লিখুন)..."
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] focus:outline-none focus:border-red-500" />
+              <div class="flex gap-1.5">
+                <button type="button" onclick="processAddMoney('${req.id}', 'Approved')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Verify & Approve</button>
+                <button type="button" onclick="processAddMoney('${req.id}', 'Rejected', { rejectNote: document.getElementById('rejectAddNoteInput_${req.id}')?.value || '' })" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold">Reject</button>
+              </div>
+            </div>
           `;
         return `
           <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2188,15 +2596,16 @@
               </div>
               <p class="font-bold text-slate-800">${req.provider} — Amount: <span class="text-emerald-700 text-sm">৳${req.amount}</span></p>
               <p class="text-slate-700">TrxID: <span class="bg-yellow-100 px-2 py-0.5 rounded font-mono font-bold">${req.trxId}</span> | Sender: ${req.target}</p>
+              ${req.rejectNote ? `<p class="text-red-600 font-semibold">Reject Note: ${req.rejectNote}</p>` : ''}
               <p class="text-slate-500">User: ${req.userName} (${req.userMobile}) | ${req.date}</p>
             </div>
-            <div class="flex gap-1.5">${addBtns}</div>
+            <div class="sm:w-56">${addBtns}</div>
           </div>
         `;
       }).join("");
     }
 
-    function processAddMoney(reqId, status) {
+    function processAddMoney(reqId, status, opts = {}) {
       const idx = appData.transactions.findIndex(t => t?.id === reqId);
       if (idx === -1) return;
       const req = appData.transactions[idx];
@@ -2207,16 +2616,22 @@
         appData.users[req.userMobile].balance = Math.max(0, Number(appData.users[req.userMobile].balance || 0) - Number(req.amount));
       }
 
+      if (status === "Rejected") {
+        appData.transactions[idx].rejectNote = String(opts.rejectNote ?? req.rejectNote ?? "").trim();
+      }
+
       appData.transactions[idx].status = status;
-      addUserNotification(req.userMobile, `অ্যাড মানি ${status}`, `আপনার ৳${req.amount} অ্যাড মানি রিকোয়েস্ট (#${req.id}, TrxID: ${req.trxId}) এখন ${status}।`);
+      const statusLabel = status === "Approved" ? "Completed" : status;
+      const noteSuffix = (status === "Rejected" && appData.transactions[idx].rejectNote) ? ` — কারণ: ${appData.transactions[idx].rejectNote}` : "";
+      addUserNotification(req.userMobile, `অ্যাড মানি ${statusLabel}`, `আপনার ৳${req.amount} অ্যাড মানি রিকোয়েস্ট (#${req.id}, TrxID: ${req.trxId}) এখন ${statusLabel}${noteSuffix}।`);
       saveData();
       refreshAdminPanel();
-      showToast(`Add Money #${reqId} ${status}!`, "success");
+      showToast(`Add Money #${reqId} ${statusLabel}!`, "success");
       if (currentUser && currentUser.mobile === req.userMobile) {
         currentUser = appData.users[req.userMobile];
         refreshUserDashboard();
       }
-      sendTelegramStatusNotice(req, status);
+      if (!opts.skipTelegramNotice) sendTelegramStatusNotice(appData.transactions[idx], status);
     }
 
     function setProviderFilter(cat) {
@@ -2484,6 +2899,7 @@
         lblFullName: "আপনার পূর্ণ নাম (Full Name)", lblEmailReg: "আপনার Gmail অ্যাড্রেস",
         lblNewPass: "নতুন পাসওয়ার্ড (Password)", btnRegister: "Gmail-এ কোড পাঠান",
         greet: "স্বাগতম,", walletBal: "আপনার বর্তমান ব্যালেন্স (Wallet Balance)",
+        tapToShowBalance: "ব্যালেন্স দেখতে ট্যাপ করুন",
         quickServices: "আমাদের সেবাসমূহ (Quick Services)", partnersTitle: "সাপোর্টেড অপারেটর ও ব্যাংকসমূহ",
         txHistory: "লেনদেনের ইতিহাস (Transactions)", clearHist: "Clear History",
         navHome: "Home", navAddMoney: "Add Money", navOrder: "Order", navReceipts: "Receipts",
@@ -2500,6 +2916,7 @@
         lblFullName: "Full Name", lblEmailReg: "Your Gmail Address",
         lblNewPass: "New Password", btnRegister: "Send Code to Gmail",
         greet: "Welcome,", walletBal: "Available Wallet Balance",
+        tapToShowBalance: "Tap to show balance",
         quickServices: "Quick Services", partnersTitle: "Supported Operators & Banks",
         txHistory: "Transaction History", clearHist: "Clear History",
         navHome: "Home", navAddMoney: "Add Money", navOrder: "Order", navReceipts: "Receipts",
@@ -2543,13 +2960,14 @@
       if (greetEl) greetEl.innerText = t.greet;
       const walEl = document.querySelector("#userDashboard .royal-card p.text-blue-200");
       if (walEl) walEl.innerText = t.walletBal;
+      renderBalanceDisplay();
 
       const secHeaders = document.querySelectorAll("#userDashboard h3");
       if (secHeaders[0]) secHeaders[0].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.quickServices}`;
       if (secHeaders[1]) secHeaders[1].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.partnersTitle}`;
       if (secHeaders[2]) secHeaders[2].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.txHistory}`;
 
-      const clearBtn = document.querySelector("button[onclick='clearUserHistory()']");
+      const clearBtn = document.getElementById("clearHistoryBtn");
       if (clearBtn) clearBtn.innerHTML = `<i class="fa-solid fa-trash-can mr-1"></i>${t.clearHist}`;
 
       const navSpans = document.querySelectorAll("#userDashboard nav button span");
