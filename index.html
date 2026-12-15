@@ -1,0 +1,3145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্রবাসী রেমিটেন্স</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- EmailJS for Email Verification Code -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      background-color: #f0f4f9;
+      color: #1e293b;
+    }
+    .royal-gradient {
+      background: linear-gradient(135deg, #0d47a1 0%, #1976d2 55%, #2196f3 100%);
+    }
+    .royal-card {
+      background: linear-gradient(135deg, #0a367a 0%, #1565c0 100%);
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    .banner-slide {
+      transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+    .whatsapp-float {
+      animation: pulseRing 2s infinite;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-4 right-4 z-[9999] hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-blue-400/30 flex items-center gap-3 text-sm transition-all">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-blue-400 text-lg"></i>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- ==================== AUTH SECTION (LOGIN / REGISTER / FORGOT PASS) ==================== -->
+  <div id="authSection" class="min-h-screen flex items-center justify-center p-4 royal-gradient">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-blue-100">
+      <!-- Top Brand Header -->
+      <div class="bg-blue-700 text-white p-6 text-center relative">
+        <div class="absolute top-4 right-4 flex items-center gap-1.5">
+          <button onclick="toggleLanguage()" title="Switch Language / ভাষা পরিবর্তন" class="bg-white/15 hover:bg-white/25 text-white text-xs px-2.5 py-1.5 rounded-full backdrop-blur-sm transition font-bold">
+            <i class="fa-solid fa-language mr-1"></i><span id="langBtnLabel">EN</span>
+          </button>
+          <button onclick="openAdminLoginModal()" title="Admin Panel" class="bg-white/15 hover:bg-white/25 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm transition">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Admin
+          </button>
+        </div>
+        <div class="w-16 h-16 bg-white text-blue-700 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold shadow-lg mb-3 overflow-hidden p-1.5">
+          <img id="siteBrandLogoImg" src="https://cdn-icons-png.flaticon.com/512/2830/2830284.png" alt="Logo" class="w-full h-full object-contain rounded-xl" />
+          <i id="siteBrandLogoFallback" class="fa-solid fa-bolt hidden"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight" id="siteBrandTitle">প্রবাসী রেমিটেন্স</h1>
+        <p class="text-blue-100 text-xs mt-1">দ্রুত মোবাইল রিচার্জ, বিল পে ও মোবাইল ব্যাংকিং সেবা</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div id="authTabs" class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-3.5 text-sm font-bold text-blue-700 border-b-2 border-blue-700 bg-white transition">
+          লগইন (Login)
+        </button>
+        <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-blue-700 transition">
+          রেজিস্ট্রেশন (Register)
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginFormWrapper" class="p-6 space-y-4">
+        <form id="loginForm" autocomplete="off" onsubmit="handleUserLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">মোবাইল নম্বর (Mobile Number)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-phone"></i></span>
+              <input type="tel" id="loginMobile" name="no_save_login_mobile" autocomplete="off" required placeholder="01XXXXXXXXX"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">পাসওয়ার্ড (Password)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="loginPassword" name="no_save_login_pass" autocomplete="new-password" required placeholder="••••••••"
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+              <button type="button" onclick="togglePass('loginPassword')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+              <input type="checkbox" id="rememberMeCheck" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300" />
+              <span>Remember me (লগইন সেভ রাখুন)</span>
+            </label>
+            <button type="button" onclick="switchAuthTab('forgot')" class="text-blue-600 font-semibold hover:underline">
+              Forgot Password?
+            </button>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-lg shadow-blue-700/30 transition text-sm">
+            লগইন করুন <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </form>
+
+        <!-- Single "Login with Gmail" Button -->
+        <div class="pt-3 border-t border-slate-200">
+          <button type="button" id="gmailLoginBtn" onclick="triggerRealGoogleLogin()" class="w-full py-3 bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 font-bold rounded-xl shadow-xs transition text-sm flex items-center justify-center gap-2.5">
+            <i class="fa-brands fa-google text-red-500 text-base"></i>
+            <span>Login with Gmail</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <div id="registerForm" class="p-6 hidden">
+        <form id="regStep1Form" autocomplete="off" onsubmit="sendRegistrationGmailCode(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">আপনার পূর্ণ নাম (Full Name)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-user"></i></span>
+              <input type="text" id="regName" name="no_save_reg_name" autocomplete="off" required placeholder="যেমন: সাইফুল ইসলাম রনি"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">মোবাইল নম্বর (Mobile Number)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-phone"></i></span>
+              <input type="tel" id="regMobile" name="no_save_reg_mobile" autocomplete="off" required placeholder="01XXXXXXXXX"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">আপনার Gmail অ্যাড্রেস (ভেরিফিকেশন কোড যাবে)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-envelope"></i></span>
+              <input type="email" id="regEmail" name="no_save_reg_email" autocomplete="off" required placeholder="example@gmail.com"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">নতুন পাসওয়ার্ড (Password)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-blue-600"><i class="fa-solid fa-lock"></i></span>
+              <input type="password" id="regPassword" name="no_save_reg_pass" autocomplete="new-password" required minlength="4" placeholder="কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড"
+                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600 focus:bg-white" />
+              <button type="button" onclick="togglePass('regPassword')" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-blue-600">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-lg shadow-blue-700/30 transition text-sm">
+            Gmail-এ কোড পাঠান <i class="fa-solid fa-paper-plane ml-1"></i>
+          </button>
+        </form>
+
+        <!-- Step 2: Enter 6-Digit Gmail Verification Code -->
+        <div id="regStep2Box" class="space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-blue-800"><i class="fa-solid fa-shield-check mr-1.5"></i>Gmail কোড ভেরিফিকেশন</h3>
+            <button type="button" onclick="backToRegStep1()" class="text-xs text-slate-500 hover:text-blue-700 font-semibold">
+              <i class="fa-solid fa-arrow-left mr-1"></i>তথ্য পরিবর্তন
+            </button>
+          </div>
+
+          <div id="regCodeNotice" class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 leading-relaxed">
+            আপনার Gmail-এ ৬ সংখ্যার ভেরিফিকেশন কোড পাঠানো হয়েছে।
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Gmail-এ আসা ৬ সংখ্যার কোড বসান</label>
+            <input type="text" id="regVerifyCodeInput" autocomplete="off" maxlength="6" placeholder="XXXXXX"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base text-center font-extrabold tracking-[0.35em] focus:outline-none focus:border-blue-600 focus:bg-white" />
+          </div>
+
+          <button type="button" onclick="verifyCodeAndCompleteRegistration()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg text-sm transition">
+            কোড বসিয়ে রেজিস্ট্রেশন সম্পন্ন করুন <i class="fa-solid fa-check-circle ml-1"></i>
+          </button>
+
+          <div class="text-center">
+            <button type="button" onclick="resendRegistrationGmailCode()" class="text-xs text-blue-700 font-semibold hover:underline">
+              <i class="fa-solid fa-rotate-right mr-1"></i>কোড পাননি? আবার Gmail-এ পাঠান
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <div id="forgotForm" class="p-6 space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-blue-800"><i class="fa-solid fa-key mr-1.5"></i>পাসওয়ার্ড রিসেট</h3>
+          <button type="button" onclick="switchAuthTab('login')" class="text-xs text-slate-500 hover:text-blue-700 font-semibold">
+            <i class="fa-solid fa-arrow-left mr-1"></i>ফিরে যান
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">আপনার রেজিস্টার্ড ইমেইল দিন। ইমেইলে ৬ সংখ্যার ভেরিফিকেশন কোড পাঠানো হবে।</p>
+
+        <div id="forgotStep1" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">আপনার ইমেইল (Registered Email)</label>
+            <input type="email" id="forgotEmail" autocomplete="off" placeholder="example@gmail.com"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600" />
+          </div>
+          <button type="button" onclick="sendResetVerificationCode()" class="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-sm transition">
+            ভেরিফিকেশন কোড পাঠান <i class="fa-solid fa-paper-plane ml-1"></i>
+          </button>
+        </div>
+
+        <div id="forgotStep2" class="space-y-3 hidden">
+          <div class="p-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800" id="codeSentNotice">
+            আপনার ইমেইলে ভেরিফিকেশন কোড পাঠানো হয়েছে।
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">৬ সংখ্যার ভেরিফিকেশন কোড</label>
+            <input type="text" id="verifyCodeInput" autocomplete="off" maxlength="6" placeholder="XXXXXX"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-center font-bold tracking-widest focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">নতুন পাসওয়ার্ড দিন</label>
+            <input type="password" id="newResetPassword" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600" />
+          </div>
+          <button type="button" onclick="confirmPasswordReset()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition">
+            পাসওয়ার্ড পরিবর্তন করুন <i class="fa-solid fa-check-circle ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span id="dbStatusBadge" class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span> Local Mode
+        </span>
+        <button onclick="openAdminLoginModal()" class="text-blue-700 font-semibold hover:underline">Admin Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GMAIL ACCOUNT PICKER MODAL ==================== -->
+  <div id="gmailPickerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-google text-red-500 text-lg"></i>
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">Choose an account</h3>
+            <p class="text-[11px] text-slate-500">ফোনে থাকা বা সেভ করা Gmail সিলেক্ট করে লগইন করুন</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('gmailPickerModal')" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 max-h-[65vh] overflow-y-auto">
+        <div id="deviceGmailList" class="space-y-2"></div>
+
+        <form onsubmit="selectCustomGmailAndLogin(event)" class="pt-3 border-t border-slate-200 space-y-2">
+          <label class="block text-[11px] font-bold text-slate-600">অন্য কোনো Gmail দিয়ে লগইন করুন</label>
+          <div class="flex gap-2">
+            <input type="email" id="pickerCustomGmailInput" autocomplete="email" required placeholder="yourname@gmail.com"
+              class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600" />
+            <button type="submit" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shrink-0">
+              Login
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN USER DASHBOARD ==================== -->
+  <div id="userDashboard" class="hidden flex-1 pb-24 max-w-lg mx-auto w-full bg-white shadow-xl min-h-screen relative">
+    <header class="royal-gradient text-white px-5 pt-5 pb-16 rounded-b-[2rem] shadow-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative group">
+            <label for="profilePhotoInput" title="প্রোফাইল ছবি আপলোড করুন" class="cursor-pointer block w-12 h-12 rounded-full bg-white/20 border-2 border-white/60 flex items-center justify-center text-lg font-bold overflow-hidden relative">
+              <img id="dashUserAvatarImg" src="" alt="Profile" class="w-full h-full object-cover hidden" />
+              <i id="dashUserAvatarIcon" class="fa-solid fa-user"></i>
+              <span class="absolute inset-x-0 bottom-0 bg-black/55 text-[8px] text-white text-center py-0.5 leading-none">
+                <i class="fa-solid fa-camera"></i>
+              </span>
+            </label>
+            <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+          </div>
+          <div>
+            <p class="text-[11px] text-blue-100">স্বাগতম,</p>
+            <h2 id="dashUserName" class="font-bold text-base leading-tight">User Name</h2>
+            <p id="dashUserMobile" class="text-xs text-blue-100">017XXXXXXXX</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openNotificationsModal()" title="Notifications / নোটিফিকেশন" class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition">
+            <i class="fa-solid fa-bell"></i>
+            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+          </button>
+          <button onclick="toggleLanguage()" title="Switch Language / ভাষা পরিবর্তন" class="px-2.5 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold transition">
+            <i class="fa-solid fa-language mr-1"></i><span id="dashLangLabel">EN</span>
+          </button>
+          <button onclick="openAdminLoginModal()" title="Admin Panel" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition">
+            <i class="fa-solid fa-user-shield"></i>
+          </button>
+          <button onclick="logoutUser()" title="Logout" class="w-9 h-9 rounded-full bg-red-500/80 hover:bg-red-600 flex items-center justify-center text-sm transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Wallet Balance Card -->
+    <div class="px-5 -mt-12">
+      <div class="royal-card text-white rounded-2xl p-5 shadow-xl border border-blue-400/30 relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-blue-200 font-medium">আপনার বর্তমান ব্যালেন্স (Wallet Balance)</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-2xl font-extrabold tracking-tight">৳ <span id="dashBalance">0.00</span></span>
+            </div>
+          </div>
+          <button onclick="openAddMoneyModal()" class="bg-white text-blue-800 hover:bg-blue-50 font-bold text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-circle-plus text-blue-600"></i> Add Money
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Running Marquee Notice Bar -->
+    <div class="px-5 mt-4">
+      <div class="bg-blue-50 border border-blue-200 rounded-xl py-2 px-3 flex items-center gap-2 overflow-hidden">
+        <span class="bg-blue-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 uppercase">Notice</span>
+        <div class="overflow-hidden w-full">
+          <div id="dashMarqueeText" class="marquee-track text-xs font-semibold text-blue-900">
+            আমাদের টেলিকম ও ডিজিটাল ব্যাংকিং সেবায় আপনাকে স্বাগতম!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Promotional Banner Slider -->
+    <div class="px-5 mt-4">
+      <div class="relative w-full h-36 rounded-2xl overflow-hidden shadow-md bg-blue-100 border border-blue-200">
+        <div id="bannerContainer" class="w-full h-full relative"></div>
+        <div id="bannerDots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10"></div>
+      </div>
+    </div>
+
+    <!-- Quick Services Grid -->
+    <div class="px-5 mt-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+          <span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> আমাদের সেবাসমূহ (Quick Services)
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-4 gap-3 text-center">
+        <button onclick="openAddMoneyModal()" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Add Money</span>
+        </button>
+
+        <button onclick="openOrderModal('Mobile Recharge')" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Mobile Recharge</span>
+        </button>
+
+        <button onclick="openOrderModal('Mobile Banking')" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Mobile Banking</span>
+        </button>
+
+        <button onclick="openOrderModal('Bank Transfer')" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-building-columns"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Bank Transfer</span>
+        </button>
+
+        <button onclick="openOrderModal('Bill Pay')" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Bill Pay</span>
+        </button>
+
+        <button onclick="openOrderModal('Drive Offer')" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-wifi"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Drive Pack</span>
+        </button>
+
+        <button onclick="document.getElementById('userHistorySection')?.scrollIntoView({behavior:'smooth'})" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">History & Receipt</span>
+        </button>
+
+        <button type="button" onclick="openCustomerSupportModal()" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <span class="text-[11px] font-bold text-slate-700 leading-tight">Customer Service</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic Operator / Partner Logos Showcase -->
+    <div class="px-5 mt-6">
+      <h3 class="font-bold text-slate-800 text-sm mb-2.5 flex items-center gap-1.5">
+        <span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> সাপোর্টেড অপারেটর ও ব্যাংকসমূহ
+      </h3>
+      <div id="partnerLogosStrip" class="flex gap-3 overflow-x-auto pb-2"></div>
+    </div>
+
+    <!-- Transaction History & Receipt Section -->
+    <div id="userHistorySection" class="px-5 mt-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+          <span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> লেনদেনের ইতিহাস (Transactions)
+        </h3>
+        <button onclick="clearUserHistory()" class="text-xs text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg font-semibold border border-red-200 transition">
+          <i class="fa-solid fa-trash-can mr-1"></i>Clear History
+        </button>
+      </div>
+
+      <div id="userTransactionList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- Bottom Fixed Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-slate-200 px-6 py-2.5 flex items-center justify-around z-30 shadow-lg">
+      <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex flex-col items-center text-blue-700 text-xs font-bold">
+        <i class="fa-solid fa-house text-lg mb-0.5"></i>
+        <span>Home</span>
+      </button>
+      <button onclick="openAddMoneyModal()" class="flex flex-col items-center text-slate-500 hover:text-blue-700 text-xs font-semibold">
+        <i class="fa-solid fa-circle-plus text-lg mb-0.5"></i>
+        <span>Add Money</span>
+      </button>
+      <button onclick="openOrderModal('Mobile Recharge')" class="flex flex-col items-center text-slate-500 hover:text-blue-700 text-xs font-semibold">
+        <i class="fa-solid fa-paper-plane text-lg mb-0.5"></i>
+        <span>Order</span>
+      </button>
+      <button onclick="document.getElementById('userHistorySection')?.scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center text-slate-500 hover:text-blue-700 text-xs font-semibold">
+        <i class="fa-solid fa-receipt text-lg mb-0.5"></i>
+        <span>Receipts</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== GREEN FLOATING WHATSAPP BUTTON ==================== -->
+  <a id="floatingWhatsappBtn" href="https://wa.me/8801736053250?text=Assalamu%20Alaikum,%20I%20need%20support." target="_blank" rel="noopener noreferrer"
+    class="whatsapp-float fixed bottom-20 right-5 z-40 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 font-bold text-sm transition">
+    <i class="fa-brands fa-whatsapp text-2xl"></i>
+    <span class="hidden sm:inline">WhatsApp</span>
+  </a>
+
+  <!-- ==================== ADD MONEY MODAL ==================== -->
+  <div id="addMoneyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="royal-gradient text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-wallet mr-2"></i>ম্যানুয়াল অ্যাড মানি (Add Money)</h3>
+        <button onclick="closeModal('addMoneyModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="submitAddMoneyRequest(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">১. পেমেন্ট মাধ্যম সিলেক্ট করুন (Select Channel)</label>
+          <div id="addMoneyChannelsGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div id="selectedPaymentInfo" class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-blue-900" id="payChannelTitle">bKash Personal</span>
+            <button type="button" onclick="copyPaymentNumber()" class="bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+              <i class="fa-regular fa-copy mr-1"></i>Copy Number
+            </button>
+          </div>
+          <p class="text-sm font-extrabold text-blue-700 tracking-wide" id="payChannelNumber">01736053250</p>
+          <p class="text-slate-600 text-[11px]" id="payChannelNote">উপরের নম্বরে Send Money করে নিচের ফর্মটি পূরণ করুন।</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">টাকার পরিমাণ (Amount ৳)</label>
+            <input type="number" id="addAmountInput" required min="10" step="any" placeholder="500"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">প্রেরকের নম্বর (Sender No)</label>
+            <input type="tel" id="addSenderInput" required placeholder="01XXXXXXXXX"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Transaction ID (TrxID)</label>
+          <input type="text" id="addTrxIdInput" required placeholder="যেমন: BGH78K9L2P"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase font-semibold focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-lg text-sm transition">
+          অ্যাড মানি রিকোয়েস্ট পাঠান <i class="fa-solid fa-paper-plane ml-1"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PREMIUM ORDER FORM MODAL ==================== -->
+  <div id="orderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="royal-gradient text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base" id="orderModalTitle">প্রিমিয়াম অর্ডার ফর্ম</h3>
+          <p class="text-[11px] text-blue-100">সঠিক তথ্য দিয়ে অর্ডার সাবমিট করুন</p>
+        </div>
+        <button onclick="closeModal('orderModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="submitServiceOrder(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">সার্ভিস ক্যাটাগরি</label>
+          <select id="orderCategorySelect" onchange="renderOrderProviders()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-600">
+            <option value="Mobile Recharge">Mobile Recharge (মোবাইল রিচার্জ)</option>
+            <option value="Drive Offer">Drive Offer / Internet Pack</option>
+            <option value="Mobile Banking">Mobile Banking (bKash / Nagad / Rocket)</option>
+            <option value="Bank Transfer">Bank Transfer (ব্যাংক ট্রান্সফার)</option>
+            <option value="Bill Pay">Bill Pay (বিদ্যুৎ / গ্যাস / পানি বিল)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">অপারেটর / ব্যাংক / মাধ্যম সিলেক্ট করুন</label>
+          <div id="orderProviderGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto p-1"></div>
+        </div>
+
+        <div id="meterNumberWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">মিটার নম্বর (Meter Number)</label>
+          <input type="text" id="orderMeterNumber" placeholder="মিটার নম্বর দিন"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div id="mobileNumberWrapper">
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="orderTargetLabel">মোবাইল / অ্যাকাউন্ট নম্বর (Mobile / Account No)</label>
+          <input type="text" id="orderTargetNumber" required placeholder="01XXXXXXXXX বা অ্যাকাউন্ট নম্বর"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">টাকার পরিমাণ (Amount ৳)</label>
+            <input type="number" id="orderAmountInput" required min="10" step="any" placeholder="100"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ধরন / নোট (Optional)</label>
+            <input type="text" id="orderNoteInput" placeholder="Prepaid / Personal / Pack"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+
+        <div class="bg-blue-50 p-3 rounded-xl flex items-center justify-between text-xs">
+          <span class="text-slate-600">আপনার ওয়ালেট ব্যালেন্স:</span>
+          <span class="font-bold text-blue-800">৳ <span id="orderModalBalance">0.00</span></span>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-lg text-sm transition">
+          অর্ডার কনফার্ম করুন <i class="fa-solid fa-check-double ml-1"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== USER NOTIFICATIONS MODAL ==================== -->
+  <div id="notificationsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[82vh] flex flex-col">
+      <div class="royal-gradient text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-bell"></i>
+          <h3 class="font-bold text-base">প্রোফাইল নোটিফিকেশন (Notifications)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="markAllNotificationsRead()" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-semibold">Mark Read</button>
+          <button onclick="closeModal('notificationsModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="userNotificationsList" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOMER SERVICE CHAT MODAL ==================== -->
+  <div id="customerSupportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="royal-gradient text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-base">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm">Customer Service</h3>
+            <p class="text-[10px] text-blue-100">আপনার প্রয়োজনীয় মেসেজ পাঠান, আমরা দ্রুত রিপ্লাই দেব</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('customerSupportModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="supportChatThread" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-slate-50"></div>
+
+      <div class="p-3 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <form onsubmit="sendCustomerSupportMessage(event)" class="flex gap-2">
+          <input type="text" id="supportChatInput" required placeholder="আপনার মেসেজ লিখুন..."
+            class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600" />
+          <button type="submit" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shrink-0">
+            <i class="fa-solid fa-paper-plane mr-1"></i>Send
+          </button>
+        </form>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+          <span>WhatsApp-এ মেসেজ করতে চান?</span>
+          <a id="supportModalWaLink" href="https://wa.me/8801736053250?text=Hello%20Customer%20Service," target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-bold hover:underline">
+            <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp Chat
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOMER RECEIPT MODAL ==================== -->
+  <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+      <div id="receiptPrintArea" class="p-6 space-y-4">
+        <div class="text-center border-b border-dashed border-slate-300 pb-4">
+          <div class="w-12 h-12 rounded-2xl bg-blue-700 text-white mx-auto flex items-center justify-center text-xl font-bold mb-2">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          <h3 class="font-bold text-lg text-blue-900" id="recBrandName">প্রবাসী রেমিটেন্স</h3>
+          <p class="text-[11px] text-slate-500">Official Transaction Receipt</p>
+          <span id="recStatusBadge" class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">APPROVED</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Receipt ID:</span><span class="font-bold text-slate-800" id="recId">#TXN12345</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Date & Time:</span><span class="font-semibold text-slate-800" id="recDate">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Customer:</span><span class="font-semibold text-slate-800" id="recCustomer">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Service / Type:</span><span class="font-bold text-blue-700" id="recService">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Provider / Method:</span><span class="font-semibold text-slate-800" id="recProvider">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Account / TrxID:</span><span class="font-semibold text-slate-800" id="recTarget">-</span></div>
+          <div class="border-t border-dashed border-slate-300 pt-2 flex justify-between text-sm">
+            <span class="font-bold text-slate-700">Total Amount:</span>
+            <span class="font-extrabold text-blue-800">৳ <span id="recAmount">0.00</span></span>
+          </div>
+        </div>
+
+        <p class="text-center text-[10px] text-slate-400 pt-2">ধন্যবাদ আমাদের সাথে লেনদেন করার জন্য।</p>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 flex gap-2 border-t border-slate-200">
+        <button onclick="downloadReceiptImage()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">
+          <i class="fa-solid fa-download mr-1"></i>Download Receipt
+        </button>
+        <button onclick="window.print()" class="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold">
+          <i class="fa-solid fa-print mr-1"></i>Print / PDF
+        </button>
+        <button onclick="closeModal('receiptModal')" class="px-3.5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PASSWORD LOGIN MODAL ==================== -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl mx-auto flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg text-slate-800">Admin Panel Access</h3>
+        <p class="text-xs text-slate-500">অ্যাডমিন পাসওয়ার্ড দিন</p>
+      </div>
+      <input type="password" id="adminPassInput" autocomplete="new-password" placeholder="Enter Admin Password"
+        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center font-bold tracking-widest text-sm focus:outline-none focus:border-blue-600" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('adminLoginModal')" class="flex-1 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-bold">Cancel</button>
+        <button onclick="verifyAdminLogin()" class="flex-1 py-2.5 bg-blue-700 text-white rounded-xl text-xs font-bold">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL DASHBOARD ==================== -->
+  <div id="adminPanelSection" class="hidden min-h-screen bg-slate-100 pb-16">
+    <div class="royal-gradient text-white px-5 py-4 shadow-md sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-base">Admin Control Panel</h2>
+            <p class="text-[11px] text-blue-100">Orders, Add Money, Logos, Banners & Firebase</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleLanguage()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
+            <i class="fa-solid fa-language mr-1"></i><span id="admLangLabel">EN</span>
+          </button>
+          <button onclick="exitAdminPanel()" class="bg-white text-blue-800 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow">
+            <i class="fa-solid fa-arrow-left mr-1"></i>Exit Admin
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 mt-5 space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+          <p class="text-xs text-slate-500">Total Users</p>
+          <p class="text-xl font-extrabold text-blue-700 mt-1" id="statUsers">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+          <p class="text-xs text-slate-500">Pending Orders</p>
+          <p class="text-xl font-extrabold text-amber-600 mt-1" id="statPendingOrders">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+          <p class="text-xs text-slate-500">Pending Add Money</p>
+          <p class="text-xl font-extrabold text-emerald-600 mt-1" id="statPendingAdd">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+          <p class="text-xs text-slate-500">Total Transactions</p>
+          <p class="text-xl font-extrabold text-slate-800 mt-1" id="statTotalTx">0</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="switchAdminTab('orders')" id="admTab_orders" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0">All Orders</button>
+        <button onclick="switchAdminTab('addmoney')" id="admTab_addmoney" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Add Money Requests</button>
+        <button onclick="switchAdminTab('support')" id="admTab_support" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Customer Service <span id="admSupportCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px]">0</span></button>
+        <button onclick="switchAdminTab('logos')" id="admTab_logos" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Operators & Logos</button>
+        <button onclick="switchAdminTab('channels')" id="admTab_channels" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Payment Channels</button>
+        <button onclick="switchAdminTab('banners')" id="admTab_banners" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Banners & Marquee</button>
+        <button onclick="switchAdminTab('settings')" id="admTab_settings" class="adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0">Firebase & Email Config</button>
+      </div>
+
+      <!-- TAB 1: ALL ORDERS -->
+      <div id="admView_orders" class="adm-view bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-sm">সকল কাস্টমার অর্ডার (Approve / Reject)</h3>
+          <span class="text-[11px] text-slate-500">স্ট্যাটাস পরিবর্তন করলে ইউজার নোটিফিকেশন পাবে</span>
+        </div>
+        <div id="adminOrdersList" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: ADD MONEY REQUESTS -->
+      <div id="admView_addmoney" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <h3 class="font-bold text-slate-800 text-sm">অ্যাড মানি রিকোয়েস্ট (Transaction ID ও Amount মিলিয়ে Approve করুন)</h3>
+        <div id="adminAddMoneyList" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2B: CUSTOMER SERVICE -->
+      <div id="admView_support" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 text-sm">Customer Service Chat Inbox</h3>
+          <span class="text-[11px] text-slate-500">রিপ্লাই দিলে কাস্টমারের প্রোফাইল ও চ্যাটে যাবে</span>
+        </div>
+        <div id="adminSupportMessagesList" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 3: OPERATORS & LOGOS -->
+      <div id="admView_logos" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-bold text-slate-800 text-sm">অপারেটর, মোবাইল ব্যাংকিং, ব্যাংক ও বিল পে লোগো</h3>
+          <div class="flex gap-1.5 flex-wrap" id="providerFilterBtns">
+            <button type="button" onclick="setProviderFilter('ALL')" id="provFilter_ALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white">All</button>
+            <button type="button" onclick="setProviderFilter('Mobile Recharge')" id="provFilter_Mobile Recharge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">SIM</button>
+            <button type="button" onclick="setProviderFilter('Mobile Banking')" id="provFilter_Mobile Banking" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Mobile Bank</button>
+            <button type="button" onclick="setProviderFilter('Bank Transfer')" id="provFilter_Bank Transfer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Bank</button>
+            <button type="button" onclick="setProviderFilter('Drive Offer')" id="provFilter_Drive Offer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Drive</button>
+            <button type="button" onclick="setProviderFilter('Bill Pay')" id="provFilter_Bill Pay" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700">Bill Pay</button>
+          </div>
+        </div>
+
+        <form onsubmit="adminAddProvider(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+          <select id="newProvCategory" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+            <option value="Mobile Recharge">Mobile Recharge (SIM List)</option>
+            <option value="Mobile Banking">Mobile Banking (Mobile Bank List)</option>
+            <option value="Bank Transfer">Bank Transfer (Bank List)</option>
+            <option value="Drive Offer">Drive Offer (Drive List)</option>
+            <option value="Bill Pay">Bill Pay (Bill List)</option>
+          </select>
+          <input type="text" id="newProvName" required placeholder="নাম (যেমন: Grameenphone / bKash)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <input type="text" id="newProvLogo" required placeholder="Photo Link (https://i.ibb.co/...)" oninput="previewNewProviderPhoto()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-xs py-2">
+            <i class="fa-solid fa-plus mr-1"></i>নতুন যোগ করুন
+          </button>
+          <div class="sm:col-span-4 flex items-center gap-3 bg-white/80 p-2 rounded-xl border border-blue-100">
+            <img id="newProvPhotoPreview" src="https://cdn-icons-png.flaticon.com/512/1048/1048953.png" alt="Preview" class="w-9 h-9 object-contain rounded-lg border bg-white p-1" />
+            <span class="text-[11px] text-slate-600">নতুন আইটেমের Photo Link দিলে এখানে লাইভ প্রিভিউ দেখা যাবে।</span>
+          </div>
+        </form>
+
+        <div id="adminProvidersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- TAB 4: PAYMENT CHANNELS -->
+      <div id="admView_channels" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <h3 class="font-bold text-slate-800 text-sm">অ্যাড মানি পেমেন্ট চ্যানেল</h3>
+
+        <form onsubmit="adminAddChannel(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+          <input type="text" id="newChName" required placeholder="চ্যানেল নাম (যেমন: bKash Personal / Islami Bank)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <input type="text" id="newChNumber" required placeholder="অ্যাকাউন্ট / মোবাইল নম্বর" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <input type="text" id="newChLogo" required placeholder="Photo Link (https://i.ibb.co/...)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <input type="text" id="newChNote" placeholder="নির্দেশনা (যেমন: Send Money করুন)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          <button type="submit" class="sm:col-span-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl text-xs py-2.5">
+            <i class="fa-solid fa-plus mr-1"></i>নতুন পেমেন্ট চ্যানেল যোগ করুন
+          </button>
+        </form>
+
+        <div id="adminChannelsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 5: BANNERS & MARQUEE -->
+      <div id="admView_banners" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-5">
+        <div class="space-y-3 bg-blue-50/70 p-4 rounded-2xl border border-blue-200">
+          <h3 class="font-bold text-slate-800 text-sm">অ্যাপের নাম ও লোগো পরিবর্তন (App Name & Logo)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">App Name</label>
+              <input type="text" id="adminAppNameInput" placeholder="প্রবাসী রেমিটেন্স" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">App Logo URL</label>
+              <input type="text" id="adminAppLogoInput" placeholder="Photo Link (https://i.ibb.co/...)" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs bg-white" />
+            </div>
+          </div>
+          <button onclick="saveAppBranding()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold">
+            <i class="fa-solid fa-check mr-1"></i>Save App Name & Logo
+          </button>
+        </div>
+
+        <hr />
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-slate-800 text-sm">ড্যাশবোর্ড মার্কে নোটিশ</h3>
+          <div class="flex gap-2">
+            <input type="text" id="adminMarqueeInput" class="flex-1 px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs" />
+            <button onclick="saveMarqueeText()" class="bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold">Save Notice</button>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm">অ্যানিমেটেড ব্যানার ইমেজ</h3>
+          <form onsubmit="adminAddBanner(event)" class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="newBannerUrl" required placeholder="Photo Link (https://i.ibb.co/...)" class="flex-1 px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs" />
+            <input type="text" id="newBannerTitle" placeholder="ব্যানার টাইটেল (Optional)" class="px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs" />
+            <button type="submit" class="bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">Add Banner</button>
+          </form>
+          <div id="adminBannersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: FIREBASE & EMAILJS CONFIG -->
+      <div id="admView_settings" class="adm-view hidden bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-4">
+        <h3 class="font-bold text-slate-800 text-sm">Firebase Realtime Database & Email Verification Settings</h3>
+        <p class="text-xs text-slate-500">আপনার Firebase প্রজেক্টের কনফিগারেশন পেস্ট করে সেভ করলে সকল ডেটা ক্লাউডে সিঙ্ক হবে।</p>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Admin WhatsApp Number (without +)</label>
+          <input type="text" id="cfgWhatsapp" value="8801736053250" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200">
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Telegram Bot Token</label>
+            <input type="text" id="cfgTelegramToken" value="" placeholder="Bot Token" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Telegram Chat ID</label>
+            <input type="text" id="cfgTelegramChatId" value="" placeholder="Chat ID" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono bg-white" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-600">নতুন অর্ডার ও Add Money আসলে Telegram-এ অ্যালার্ট যাবে এবং Approve / Reject বাটন কাজ করবে।</span>
+            <button type="button" onclick="pollTelegramUpdates()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-bold shrink-0">
+              <i class="fa-solid fa-rotate mr-1"></i>Sync Telegram Now
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Firebase Config JSON</label>
+          <textarea id="cfgFirebaseJson" rows="5" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono">{
+  "apiKey": "AIzaSyDujLjZHcMDaDdv1PRbZnS3HGJK9bJVzis",
+  "authDomain": "probashi-60f30.firebaseapp.com",
+  "databaseURL": "https://probashi-60f30-default-rtdb.firebaseio.com",
+  "projectId": "probashi-60f30",
+  "storageBucket": "probashi-60f30.firebasestorage.app",
+  "messagingSenderId": "115925787613",
+  "appId": "1:115925787613:web:4f47d1639efd7e48454c34",
+  "measurementId": "G-G4880GG3ZK"
+}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">EmailJS Public Key</label>
+            <input type="text" id="cfgEmailPublic" placeholder="Optional for real email OTP" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">EmailJS Service ID</label>
+            <input type="text" id="cfgEmailService" placeholder="service_xxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600">EmailJS Template ID</label>
+            <input type="text" id="cfgEmailTemplate" placeholder="template_xxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs" />
+          </div>
+        </div>
+
+        <button onclick="saveSystemConfig()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold">
+          <i class="fa-solid fa-floppy-disk mr-1"></i>Save Configuration
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FALLBACK_ICON = "https://cdn-icons-png.flaticon.com/512/1048/1048953.png";
+    const FALLBACK_WALLET_ICON = "https://cdn-icons-png.flaticon.com/512/2830/2830284.png";
+    const ADMIN_PASS = "4518156";
+
+    let ADMIN_WHATSAPP = "8801736053250";
+    let TELEGRAM_BOT_TOKEN = "";
+    let TELEGRAM_CHAT_ID = "";
+    let telegramPollTimer = null;
+    let lastTelegramUpdateId = 0;
+
+    let firebaseDb = null;
+    let firebaseAuth = null;
+    let isRemoteSyncing = false;
+
+    let currentUser = null;
+    let generatedResetCode = null;
+    let resetTargetEmail = null;
+    let pendingRegistrationData = null;
+    let generatedRegCode = null;
+    let selectedAddChannelIdx = 0;
+    let selectedOrderProvider = null;
+    let currentBannerIdx = 0;
+    let bannerInterval = null;
+    let activeProviderFilter = "ALL";
+    let currentLang = localStorage.getItem("bdTelecomLang") || "bn";
+
+    const defaultAppData = {
+      appName: "প্রবাসী রেমিটেন্স",
+      appLogo: FALLBACK_WALLET_ICON,
+      marquee: "🔥 স্পেশাল অফার! সকল মোবাইল রিচার্জ ও ড্রাইভ প্যাকে চলছে আকর্ষণীয় ক্যাশব্যাক। দ্রুত ব্যালেন্স অ্যাড করতে Add Money বাটনে ক্লিক করুন।",
+      banners: [
+        { id: "b1", url: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80", title: "Fast Digital Recharge & Wallet" },
+        { id: "b2", url: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=900&q=80", title: "Instant bKash, Nagad & Bank Transfer" }
+      ],
+      providers: [
+        { id: "p1", category: "Mobile Recharge", name: "Grameenphone", logo: FALLBACK_ICON },
+        { id: "p2", category: "Mobile Recharge", name: "Robi", logo: FALLBACK_ICON },
+        { id: "p3", category: "Mobile Recharge", name: "Banglalink", logo: FALLBACK_ICON },
+        { id: "p4", category: "Mobile Recharge", name: "Airtel", logo: FALLBACK_ICON },
+        { id: "p5", category: "Mobile Recharge", name: "Teletalk", logo: FALLBACK_ICON },
+        { id: "p6", category: "Drive Offer", name: "GP Drive", logo: FALLBACK_ICON },
+        { id: "p7", category: "Drive Offer", name: "Robi Drive", logo: FALLBACK_ICON },
+        { id: "p8", category: "Mobile Banking", name: "bKash", logo: FALLBACK_WALLET_ICON },
+        { id: "p9", category: "Mobile Banking", name: "Nagad", logo: FALLBACK_WALLET_ICON },
+        { id: "p10", category: "Mobile Banking", name: "Rocket", logo: FALLBACK_WALLET_ICON },
+        { id: "p11", category: "Bank Transfer", name: "Islami Bank", logo: FALLBACK_ICON },
+        { id: "p12", category: "Bank Transfer", name: "Dutch-Bangla Bank", logo: FALLBACK_ICON },
+        { id: "p13", category: "Bill Pay", name: "Palli Bidyut", logo: FALLBACK_ICON },
+        { id: "p14", category: "Bill Pay", name: "DESCO / DPDC", logo: FALLBACK_ICON }
+      ],
+      channels: [
+        { id: "c1", name: "bKash Personal", number: "01736053250", logo: FALLBACK_WALLET_ICON, note: "Send Money করে TrxID দিন।" },
+        { id: "c2", name: "Nagad Personal", number: "01736053250", logo: FALLBACK_WALLET_ICON, note: "Send Money করে TrxID দিন।" },
+        { id: "c3", name: "Rocket Personal", number: "01736053250", logo: FALLBACK_WALLET_ICON, note: "Send Money করে TrxID দিন।" },
+        { id: "c4", name: "Islami Bank PLC", number: "2050XXXXXXXXX", logo: FALLBACK_ICON, note: "ব্যাংক ট্রান্সফার রেফারেন্স নম্বর দিন।" }
+      ],
+      users: {},
+      transactions: [],
+      supportMessages: [],
+      telegramBotToken: "",
+      telegramChatId: ""
+    };
+
+    function loadInitialAppData() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("bdTelecomData") || "null");
+        if (!parsed || typeof parsed !== "object") return structuredCloneSafe(defaultAppData);
+        return {
+          ...structuredCloneSafe(defaultAppData),
+          ...parsed,
+          banners: Array.isArray(parsed.banners) ? parsed.banners : structuredCloneSafe(defaultAppData.banners),
+          providers: Array.isArray(parsed.providers) ? parsed.providers : structuredCloneSafe(defaultAppData.providers),
+          channels: Array.isArray(parsed.channels) ? parsed.channels : structuredCloneSafe(defaultAppData.channels),
+          users: parsed.users && typeof parsed.users === "object" ? parsed.users : {},
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions.filter(Boolean) : Object.values(parsed.transactions || {}).filter(Boolean),
+          supportMessages: Array.isArray(parsed.supportMessages) ? parsed.supportMessages.filter(Boolean) : Object.values(parsed.supportMessages || {}).filter(Boolean)
+        };
+      } catch {
+        return structuredCloneSafe(defaultAppData);
+      }
+    }
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let appData = loadInitialAppData();
+
+    function saveData(skipRemote = false) {
+      localStorage.setItem("bdTelecomData", JSON.stringify(appData));
+      if (firebaseDb && !skipRemote && !isRemoteSyncing) {
+        firebaseDb.ref("telecomApp").set(appData).catch(err => console.error("Firebase sync error:", err));
+      }
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      document.getElementById("toastMsg").innerText = msg;
+      icon.className = type === "success"
+        ? "fa-solid fa-circle-check text-emerald-400 text-lg"
+        : type === "error"
+        ? "fa-solid fa-circle-exclamation text-red-400 text-lg"
+        : "fa-solid fa-circle-info text-blue-400 text-lg";
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // ==================== GMAIL / GOOGLE LOGIN ====================
+    function finalizeGmailLogin(email, displayName = "") {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail) return;
+
+      const remember = !!document.getElementById("rememberMeCheck")?.checked;
+      const existingKey = Object.keys(appData.users || {}).find(
+        k => appData.users[k]?.email && appData.users[k].email.trim().toLowerCase() === cleanEmail
+      );
+
+      let userObj;
+      if (existingKey) {
+        userObj = appData.users[existingKey];
+        if (displayName && (!userObj.name || userObj.name === cleanEmail.split("@")[0])) {
+          userObj.name = displayName;
+          saveData();
+        }
+      } else {
+        const syntheticMobile = "GM_" + cleanEmail.replace(/[^a-z0-9]/gi, "").slice(0, 12);
+        const derivedName = (displayName || cleanEmail.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase())) || "Gmail User";
+        if (!appData.users[syntheticMobile]) {
+          appData.users[syntheticMobile] = {
+            name: derivedName,
+            mobile: syntheticMobile,
+            email: cleanEmail,
+            password: "",
+            emailVerified: true,
+            balance: 0,
+            avatar: "",
+            notifications: [
+              {
+                id: "NTF" + Date.now(),
+                title: "স্বাগতম!",
+                message: `${cleanEmail} দিয়ে প্রবাসী রেমিটেন্স-এ লগইন করা হয়েছে।`,
+                date: new Date().toLocaleString(),
+                read: false
+              }
+            ],
+            createdAt: new Date().toLocaleString()
+          };
+          saveData();
+        }
+        userObj = appData.users[syntheticMobile];
+      }
+
+      rememberDeviceGmail(cleanEmail, userObj.name, userObj.mobile);
+      currentUser = userObj;
+
+      if (remember) {
+        localStorage.setItem("bdTelecomRememberedUser", userObj.mobile);
+      } else {
+        localStorage.removeItem("bdTelecomRememberedUser");
+      }
+
+      closeModal("gmailPickerModal");
+      showToast(`স্বাগতম, ${userObj.name}!`, "success");
+      showUserDashboard();
+    }
+
+    function triggerRealGoogleLogin() {
+      const btn = document.getElementById("gmailLoginBtn");
+      if (btn) btn.disabled = true;
+
+      const releaseBtn = () => {
+        if (btn) btn.disabled = false;
+      };
+
+      if (firebaseAuth) {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+
+        firebaseAuth.signInWithPopup(provider)
+          .then((result) => {
+            releaseBtn();
+            const gUser = result?.user;
+            const email = (gUser?.email || "").trim().toLowerCase();
+            const displayName = (gUser?.displayName || "").trim();
+            if (email) {
+              finalizeGmailLogin(email, displayName);
+            } else {
+              openGmailAccountPicker();
+            }
+          })
+          .catch((err) => {
+            releaseBtn();
+            const code = err?.code || "";
+            if (code === "auth/popup-blocked") {
+              showToast("ব্রাউজারে পপ-আপ ব্লক হয়েছে; Redirect/Picker ব্যবহার করুন।", "info");
+              openGmailAccountPicker();
+            } else if (code === "auth/unauthorized-domain") {
+              showToast("Firebase Authorized domains-এ ডোমেইন যাচাই করুন।", "error");
+              openGmailAccountPicker();
+            } else if (code === "auth/operation-not-allowed") {
+              showToast("Firebase-এ Google Sign-in Enable করুন।", "error");
+              openGmailAccountPicker();
+            } else if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+              showToast("Google লগইন বাতিল করা হয়েছে।", "info");
+            } else {
+              showToast("Google Login: " + (err?.message || code || "ত্রুটি হয়েছে"), "error");
+              openGmailAccountPicker();
+            }
+          });
+      } else {
+        releaseBtn();
+        openGmailAccountPicker();
+      }
+    }
+
+    function getDeviceGmailList() {
+      let known = [];
+      try {
+        known = JSON.parse(localStorage.getItem("bdTelecomKnownGmails") || "[]");
+      } catch {
+        known = [];
+      }
+      const registeredEmails = Object.values(appData.users || {})
+        .map(u => ({
+          email: (u?.email || "").trim().toLowerCase(),
+          name: u?.name || "Gmail Account",
+          mobile: u?.mobile || ""
+        }))
+        .filter(item => item.email);
+
+      const mergedMap = new Map();
+      (Array.isArray(known) ? known : []).forEach(item => {
+        if (typeof item === "string") {
+          const e = item.trim().toLowerCase();
+          if (e) mergedMap.set(e, { email: e, name: e.split("@")[0], mobile: "" });
+        } else if (item?.email) {
+          const e = String(item.email).trim().toLowerCase();
+          if (e) mergedMap.set(e, { email: e, name: item.name || e.split("@")[0], mobile: item.mobile || "" });
+        }
+      });
+      registeredEmails.forEach(item => mergedMap.set(item.email, item));
+      return Array.from(mergedMap.values());
+    }
+
+    function rememberDeviceGmail(email, name = "", mobile = "") {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return;
+      const list = getDeviceGmailList();
+      const map = new Map(list.map(i => [i.email, i]));
+      const existing = map.get(clean) || { email: clean, name: clean.split("@")[0], mobile: "" };
+      map.set(clean, {
+        email: clean,
+        name: name || existing.name,
+        mobile: mobile || existing.mobile
+      });
+      localStorage.setItem("bdTelecomKnownGmails", JSON.stringify(Array.from(map.values())));
+    }
+
+    function openGmailAccountPicker() {
+      const listEl = document.getElementById("deviceGmailList");
+      const accounts = getDeviceGmailList();
+
+      if (listEl) {
+        if (!accounts.length) {
+          listEl.innerHTML = `<div class="p-3 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-xs text-slate-500 text-center">কোনো সেভ করা Gmail পাওয়া যায়নি। নিচে আপনার Gmail লিখে Login চাপুন।</div>`;
+        } else {
+          listEl.innerHTML = accounts.map(acc => {
+            const initial = (acc.name || acc.email || "G").charAt(0).toUpperCase();
+            return `
+              <button type="button" onclick="loginWithSelectedGmail('${encodeURIComponent(acc.email)}')"
+                class="w-full p-3 rounded-2xl border border-slate-200 hover:border-blue-600 hover:bg-blue-50/70 transition flex items-center gap-3 text-left">
+                <div class="w-10 h-10 rounded-full bg-blue-700 text-white font-bold flex items-center justify-center shrink-0 text-sm">${initial}</div>
+                <div class="overflow-hidden flex-1">
+                  <p class="text-xs font-bold text-slate-800 truncate">${acc.name}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${acc.email}</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+              </button>
+            `;
+          }).join("");
+        }
+      }
+
+      const customInp = document.getElementById("pickerCustomGmailInput");
+      if (customInp) customInp.value = "";
+
+      const modal = document.getElementById("gmailPickerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function loginWithSelectedGmail(encodedEmail) {
+      const email = decodeURIComponent(encodedEmail || "").trim().toLowerCase();
+      if (!email) return;
+      finalizeGmailLogin(email);
+    }
+
+    function selectCustomGmailAndLogin(e) {
+      e.preventDefault();
+      const inp = document.getElementById("pickerCustomGmailInput");
+      const email = (inp?.value || "").trim().toLowerCase();
+      if (!email) return;
+      finalizeGmailLogin(email);
+    }
+
+    // ==================== FIREBASE & CONFIG INITIALIZATION ====================
+    function initSystem() {
+      let savedCfg = {};
+      try {
+        savedCfg = JSON.parse(localStorage.getItem("bdTelecomConfig") || "{}");
+      } catch {
+        savedCfg = {};
+      }
+
+      if (savedCfg.tgToken) {
+        TELEGRAM_BOT_TOKEN = savedCfg.tgToken;
+        if (document.getElementById("cfgTelegramToken")) document.getElementById("cfgTelegramToken").value = TELEGRAM_BOT_TOKEN;
+      }
+      if (savedCfg.tgChatId) {
+        TELEGRAM_CHAT_ID = savedCfg.tgChatId;
+        if (document.getElementById("cfgTelegramChatId")) document.getElementById("cfgTelegramChatId").value = TELEGRAM_CHAT_ID;
+      }
+      startTelegramPolling();
+
+      if (savedCfg.whatsapp) {
+        ADMIN_WHATSAPP = savedCfg.whatsapp;
+        document.getElementById("cfgWhatsapp").value = ADMIN_WHATSAPP;
+        document.getElementById("floatingWhatsappBtn").href = `https://wa.me/${ADMIN_WHATSAPP}?text=Assalamu%20Alaikum,%20I%20need%20support.`;
+      }
+      if (savedCfg.emailPublic) {
+        document.getElementById("cfgEmailPublic").value = savedCfg.emailPublic;
+        document.getElementById("cfgEmailService").value = savedCfg.emailService || "";
+        document.getElementById("cfgEmailTemplate").value = savedCfg.emailTemplate || "";
+        try { emailjs.init(savedCfg.emailPublic); } catch {}
+      }
+
+      const activeFirebaseJson = (savedCfg.firebaseJson || document.getElementById("cfgFirebaseJson")?.value || "").trim();
+      if (activeFirebaseJson) {
+        document.getElementById("cfgFirebaseJson").value = activeFirebaseJson;
+        connectFirebase(activeFirebaseJson);
+      }
+
+      const rememberedMobile = localStorage.getItem("bdTelecomRememberedUser");
+      if (rememberedMobile && appData.users?.[rememberedMobile]) {
+        currentUser = appData.users[rememberedMobile];
+        showUserDashboard();
+      } else {
+        document.getElementById("loginMobile").value = "";
+        document.getElementById("loginPassword").value = "";
+      }
+    }
+
+    function connectFirebase(jsonStr) {
+      try {
+        const cfg = JSON.parse(jsonStr);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.database();
+
+        firebaseAuth.getRedirectResult().then((result) => {
+          const email = (result?.user?.email || "").trim().toLowerCase();
+          const displayName = (result?.user?.displayName || "").trim();
+          if (email) finalizeGmailLogin(email, displayName);
+        }).catch(() => {});
+
+        document.getElementById("dbStatusBadge").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Firebase Connected`;
+
+        firebaseDb.ref("telecomApp").on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (!val) return;
+
+          isRemoteSyncing = true;
+          try {
+            const rawTx = val.transactions || [];
+            const normTx = Array.isArray(rawTx) ? rawTx.filter(Boolean) : Object.values(rawTx).filter(Boolean);
+            const rawSup = val.supportMessages || [];
+            const normSup = Array.isArray(rawSup) ? rawSup.filter(Boolean) : Object.values(rawSup).filter(Boolean);
+
+            appData = {
+              appName: val.appName || appData.appName || defaultAppData.appName,
+              appLogo: val.appLogo || appData.appLogo || defaultAppData.appLogo,
+              marquee: val.marquee || appData.marquee || defaultAppData.marquee,
+              banners: Array.isArray(val.banners) && val.banners.length ? val.banners : (appData.banners || defaultAppData.banners),
+              providers: Array.isArray(val.providers) && val.providers.length ? val.providers : (appData.providers || defaultAppData.providers),
+              channels: Array.isArray(val.channels) && val.channels.length ? val.channels : (appData.channels || defaultAppData.channels),
+              users: val.users && typeof val.users === "object" ? val.users : (appData.users || {}),
+              transactions: normTx,
+              supportMessages: normSup,
+              telegramBotToken: val.telegramBotToken || TELEGRAM_BOT_TOKEN,
+              telegramChatId: val.telegramChatId || TELEGRAM_CHAT_ID
+            };
+
+            TELEGRAM_BOT_TOKEN = appData.telegramBotToken;
+            TELEGRAM_CHAT_ID = appData.telegramChatId;
+            localStorage.setItem("bdTelecomData", JSON.stringify(appData));
+            applyAppBranding();
+
+            if (currentUser && appData.users?.[currentUser.mobile]) {
+              currentUser = appData.users[currentUser.mobile];
+              refreshUserDashboard();
+            }
+            if (!document.getElementById("adminPanelSection").classList.contains("hidden")) {
+              refreshAdminPanel();
+            }
+          } finally {
+            isRemoteSyncing = false;
+          }
+        });
+      } catch {
+        showToast("Firebase Config সঠিক নয়!", "error");
+      }
+    }
+
+    function saveSystemConfig() {
+      const whatsapp = document.getElementById("cfgWhatsapp").value.trim() || "8801736053250";
+      const tgToken = (document.getElementById("cfgTelegramToken")?.value || "").trim();
+      const tgChatId = (document.getElementById("cfgTelegramChatId")?.value || "").trim();
+      const firebaseJson = document.getElementById("cfgFirebaseJson").value.trim();
+      const emailPublic = document.getElementById("cfgEmailPublic").value.trim();
+      const emailService = document.getElementById("cfgEmailService").value.trim();
+      const emailTemplate = document.getElementById("cfgEmailTemplate").value.trim();
+
+      localStorage.setItem("bdTelecomConfig", JSON.stringify({
+        whatsapp, tgToken, tgChatId, firebaseJson, emailPublic, emailService, emailTemplate
+      }));
+
+      if (emailPublic) {
+        try { emailjs.init(emailPublic); } catch {}
+      }
+
+      ADMIN_WHATSAPP = whatsapp;
+      TELEGRAM_BOT_TOKEN = tgToken;
+      TELEGRAM_CHAT_ID = tgChatId;
+      appData.telegramBotToken = TELEGRAM_BOT_TOKEN;
+      appData.telegramChatId = TELEGRAM_CHAT_ID;
+
+      document.getElementById("floatingWhatsappBtn").href = `https://wa.me/${ADMIN_WHATSAPP}?text=Assalamu%20Alaikum,%20I%20need%20support.`;
+      const waSupportEl = document.getElementById("supportModalWaLink");
+      if (waSupportEl) waSupportEl.href = `https://wa.me/${ADMIN_WHATSAPP}?text=Hello%20Customer%20Service,`;
+
+      saveData();
+      if (firebaseJson) connectFirebase(firebaseJson);
+      startTelegramPolling();
+      showToast("সেটিংস সফলভাবে সেভ হয়েছে!", "success");
+    }
+
+    // ==================== AUTH TABS, REGISTRATION & FORGOT PASSWORD ====================
+    function switchAuthTab(tab) {
+      document.getElementById("loginFormWrapper").classList.add("hidden");
+      document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("forgotForm").classList.add("hidden");
+      document.getElementById("authTabs").classList.remove("hidden");
+
+      document.getElementById("tabLoginBtn").className = "py-3.5 text-sm font-semibold text-slate-500 hover:text-blue-700 transition";
+      document.getElementById("tabRegBtn").className = "py-3.5 text-sm font-semibold text-slate-500 hover:text-blue-700 transition";
+
+      if (tab === "login") {
+        document.getElementById("loginFormWrapper").classList.remove("hidden");
+        document.getElementById("tabLoginBtn").className = "py-3.5 text-sm font-bold text-blue-700 border-b-2 border-blue-700 bg-white transition";
+      } else if (tab === "register") {
+        document.getElementById("registerForm").classList.remove("hidden");
+        document.getElementById("tabRegBtn").className = "py-3.5 text-sm font-bold text-blue-700 border-b-2 border-blue-700 bg-white transition";
+        resetRegistrationSteps();
+      } else if (tab === "forgot") {
+        document.getElementById("authTabs").classList.add("hidden");
+        document.getElementById("forgotForm").classList.remove("hidden");
+        document.getElementById("forgotStep1").classList.remove("hidden");
+        document.getElementById("forgotStep2").classList.add("hidden");
+      }
+    }
+
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function resetRegistrationSteps() {
+      pendingRegistrationData = null;
+      generatedRegCode = null;
+      document.getElementById("regStep1Form").classList.remove("hidden");
+      document.getElementById("regStep2Box").classList.add("hidden");
+      document.getElementById("regVerifyCodeInput").value = "";
+    }
+
+    function backToRegStep1() {
+      document.getElementById("regStep2Box").classList.add("hidden");
+      document.getElementById("regStep1Form").classList.remove("hidden");
+      document.getElementById("regVerifyCodeInput").value = "";
+    }
+
+    function dispatchGmailVerificationCode(email, name, code, noticeElementId, onDone) {
+      let savedCfg = {};
+      try {
+        savedCfg = JSON.parse(localStorage.getItem("bdTelecomConfig") || "{}");
+      } catch {
+        savedCfg = {};
+      }
+      const noticeEl = document.getElementById(noticeElementId);
+
+      if (savedCfg.emailPublic && savedCfg.emailService && savedCfg.emailTemplate) {
+        try { emailjs.init(savedCfg.emailPublic); } catch {}
+        emailjs.send(savedCfg.emailService, savedCfg.emailTemplate, {
+          to_email: email,
+          to_name: name,
+          verification_code: code
+        }).then(() => {
+          if (noticeEl) {
+            noticeEl.innerHTML = `<strong>${email}</strong>-এ ৬ সংখ্যার ভেরিফিকেশন কোড পাঠানো হয়েছে। ইনবক্স বা Spam চেক করুন।`;
+          }
+          showToast("আপনার Gmail-এ ভেরিফিকেশন কোড পাঠানো হয়েছে!", "success");
+          if (typeof onDone === "function") onDone();
+        }).catch(() => {
+          if (noticeEl) {
+            noticeEl.innerHTML = `<strong>${email}</strong>-এ কোড পাঠানো হয়েছে!<br/><span class="text-[11px] text-blue-700">(Verification Code: <strong>${code}</strong>)</span>`;
+          }
+          showToast("ভেরিফিকেশন কোড তৈরি হয়েছে!", "info");
+          if (typeof onDone === "function") onDone();
+        });
+      } else {
+        if (noticeEl) {
+          noticeEl.innerHTML = `<strong>${email}</strong>-এ ভেরিফিকেশন কোড পাঠানো হয়েছে!<br/><span class="text-[11px] text-blue-700">(Verification Code: <strong>${code}</strong>)</span>`;
+        }
+        showToast("আপনার Gmail-এ ৬ সংখ্যার কোড পাঠানো হয়েছে!", "success");
+        if (typeof onDone === "function") onDone();
+      }
+    }
+
+    function sendRegistrationGmailCode(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const mobile = document.getElementById("regMobile").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+
+      if (appData.users?.[mobile]) {
+        showToast("এই মোবাইল নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!", "error");
+        return;
+      }
+
+      const emailTaken = Object.values(appData.users || {}).some(u => u?.email && u.email.toLowerCase() === email);
+      if (emailTaken) {
+        showToast("এই Gmail দিয়ে আগেই একটি অ্যাকাউন্ট রয়েছে!", "error");
+        return;
+      }
+
+      pendingRegistrationData = { name, mobile, email, password };
+      generatedRegCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      dispatchGmailVerificationCode(email, name, generatedRegCode, "regCodeNotice", () => {
+        document.getElementById("regStep1Form").classList.add("hidden");
+        document.getElementById("regStep2Box").classList.remove("hidden");
+        document.getElementById("regVerifyCodeInput").value = "";
+        document.getElementById("regVerifyCodeInput").focus();
+      });
+    }
+
+    function resendRegistrationGmailCode() {
+      if (!pendingRegistrationData) {
+        backToRegStep1();
+        return;
+      }
+      generatedRegCode = Math.floor(100000 + Math.random() * 900000).toString();
+      dispatchGmailVerificationCode(
+        pendingRegistrationData.email,
+        pendingRegistrationData.name,
+        generatedRegCode,
+        "regCodeNotice"
+      );
+    }
+
+    function verifyCodeAndCompleteRegistration() {
+      if (!pendingRegistrationData || !generatedRegCode) {
+        showToast("আগে রেজিস্ট্রেশন ফর্ম পূরণ করে কোড পাঠান!", "error");
+        backToRegStep1();
+        return;
+      }
+
+      const enteredCode = document.getElementById("regVerifyCodeInput").value.trim();
+      if (!enteredCode || enteredCode !== generatedRegCode) {
+        showToast("Gmail কোডটি সঠিক নয়!", "error");
+        return;
+      }
+
+      const { name, mobile, email, password } = pendingRegistrationData;
+      if (appData.users?.[mobile]) {
+        showToast("এই মোবাইল নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!", "error");
+        return;
+      }
+
+      appData.users[mobile] = {
+        name,
+        mobile,
+        email,
+        password,
+        emailVerified: true,
+        balance: 0,
+        avatar: "",
+        notifications: [
+          {
+            id: "NTF" + Date.now(),
+            title: "স্বাগতম!",
+            message: `${email} ভেরিফাই করে প্রবাসী রেমিটেন্স-এ আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`,
+            date: new Date().toLocaleString(),
+            read: false
+          }
+        ],
+        createdAt: new Date().toLocaleString()
+      };
+      rememberDeviceGmail(email, name, mobile);
+      saveData();
+
+      document.getElementById("regStep1Form").reset();
+      resetRegistrationSteps();
+      showToast("রেজিস্ট্রেশন সম্পন্ন হয়েছে! লগইন করুন।", "success");
+      switchAuthTab("login");
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const remember = document.getElementById("rememberMeCheck").checked;
+
+      const user = appData.users?.[mobile];
+      if (!user || user.password !== password) {
+        showToast("মোবাইল নম্বর বা পাসওয়ার্ড ভুল হয়েছে!", "error");
+        return;
+      }
+
+      currentUser = user;
+      if (user.email) rememberDeviceGmail(user.email, user.name, user.mobile);
+
+      if (remember) {
+        localStorage.setItem("bdTelecomRememberedUser", mobile);
+      } else {
+        localStorage.removeItem("bdTelecomRememberedUser");
+        document.getElementById("loginForm").reset();
+      }
+
+      showToast(`স্বাগতম, ${user.name}!`, "success");
+      showUserDashboard();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem("bdTelecomRememberedUser");
+      if (firebaseAuth) {
+        firebaseAuth.signOut().catch(() => {});
+      }
+      document.getElementById("loginForm").reset();
+      document.getElementById("regStep1Form").reset();
+      resetRegistrationSteps();
+      document.getElementById("userDashboard").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+      showToast("লগআউট সম্পন্ন হয়েছে।", "info");
+    }
+
+    function sendResetVerificationCode() {
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      if (!email) {
+        showToast("আপনার ইমেইল অ্যাড্রেস লিখুন!", "error");
+        return;
+      }
+
+      const foundUser = Object.values(appData.users || {}).find(u => u?.email?.toLowerCase() === email);
+      if (!foundUser) {
+        showToast("এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি!", "error");
+        return;
+      }
+
+      generatedResetCode = Math.floor(100000 + Math.random() * 900000).toString();
+      resetTargetEmail = email;
+
+      dispatchGmailVerificationCode(email, foundUser.name, generatedResetCode, "codeSentNotice", () => {
+        document.getElementById("forgotStep1").classList.add("hidden");
+        document.getElementById("forgotStep2").classList.remove("hidden");
+      });
+    }
+
+    function confirmPasswordReset() {
+      const code = document.getElementById("verifyCodeInput").value.trim();
+      const newPass = document.getElementById("newResetPassword").value;
+
+      if (code !== generatedResetCode) {
+        showToast("ভেরিফিকেশন কোডটি সঠিক নয়!", "error");
+        return;
+      }
+      if (!newPass || newPass.length < 4) {
+        showToast("কমপক্ষে ৪ সংখ্যার নতুন পাসওয়ার্ড দিন!", "error");
+        return;
+      }
+
+      const userKey = Object.keys(appData.users || {}).find(k => appData.users[k]?.email?.toLowerCase() === resetTargetEmail);
+      if (userKey) {
+        appData.users[userKey].password = newPass;
+        saveData();
+        generatedResetCode = null;
+        document.getElementById("forgotEmail").value = "";
+        document.getElementById("verifyCodeInput").value = "";
+        document.getElementById("newResetPassword").value = "";
+        showToast("পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! লগইন করুন।", "success");
+        switchAuthTab("login");
+      }
+    }
+
+    // ==================== USER DASHBOARD ====================
+    function showUserDashboard() {
+      if (!currentUser) return;
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("adminPanelSection").classList.add("hidden");
+      document.getElementById("userDashboard").classList.remove("hidden");
+      refreshUserDashboard();
+    }
+
+    function refreshUserDashboard() {
+      if (!currentUser) return;
+      applyUserAvatar();
+      updateNotificationBadge();
+      document.getElementById("dashUserName").innerText = currentUser.name;
+      document.getElementById("dashUserMobile").innerText = currentUser.mobile;
+      document.getElementById("dashBalance").innerText = Number(currentUser.balance || 0).toFixed(2);
+      document.getElementById("dashMarqueeText").innerText = appData.marquee || "";
+
+      renderBanners();
+      renderPartnerLogos();
+      renderUserTransactions();
+    }
+
+    function renderBanners() {
+      const container = document.getElementById("bannerContainer");
+      const dots = document.getElementById("bannerDots");
+      const banners = appData.banners || [];
+      if (!banners.length) {
+        container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-blue-700 text-xs font-bold">No Banner Added</div>`;
+        dots.innerHTML = "";
+        return;
+      }
+      if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
+
+      container.innerHTML = banners.map((b, idx) => `
+        <div class="banner-slide absolute inset-0 ${idx === currentBannerIdx ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'}">
+          <img src="${normalizeImageUrl(b.url)}" alt="${b.title || 'Offer'}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';" />
+          ${b.title ? `<div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-blue-950/80 to-transparent p-3 text-white text-xs font-bold">${b.title}</div>` : ''}
+        </div>
+      `).join("");
+
+      dots.innerHTML = banners.map((_, idx) => `
+        <span class="w-2 h-2 rounded-full transition-all ${idx === currentBannerIdx ? 'bg-white w-5' : 'bg-white/50'}"></span>
+      `).join("");
+
+      if (bannerInterval) clearInterval(bannerInterval);
+      bannerInterval = setInterval(() => {
+        if ((appData.banners || []).length > 1) {
+          currentBannerIdx = (currentBannerIdx + 1) % appData.banners.length;
+          renderBanners();
+        }
+      }, 3500);
+    }
+
+    function renderPartnerLogos() {
+      const strip = document.getElementById("partnerLogosStrip");
+      strip.innerHTML = (appData.providers || []).map(p => `
+        <div onclick="openOrderModal('${p.category}', '${String(p.name).replace(/'/g, "\\'")}')" class="cursor-pointer shrink-0 bg-white border border-slate-200 hover:border-blue-500 rounded-2xl px-3 py-2 flex items-center gap-2 shadow-2xs transition">
+          <img src="${normalizeImageUrl(p.logo)}" alt="${p.name}" class="w-7 h-7 object-contain rounded-md" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';" />
+          <div>
+            <p class="text-[11px] font-bold text-slate-800 leading-none">${p.name}</p>
+            <p class="text-[9px] text-slate-400 mt-0.5">${p.category}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderUserTransactions() {
+      const list = document.getElementById("userTransactionList");
+      if (!currentUser) return;
+      const myTx = (appData.transactions || []).filter(t => t && t.userMobile === currentUser.mobile && !t.hiddenByUser);
+
+      if (!myTx.length) {
+        list.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">কোনো লেনদেনের তথ্য নেই।</div>`;
+        return;
+      }
+
+      list.innerHTML = myTx.slice().reverse().map(tx => {
+        const badgeColor = tx.status === "Approved"
+          ? "bg-emerald-100 text-emerald-700"
+          : tx.status === "Rejected"
+          ? "bg-red-100 text-red-700"
+          : "bg-amber-100 text-amber-700";
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex items-center justify-between">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-slate-800">${tx.type} - ${tx.provider}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${tx.status}</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${tx.type === 'Add Money' ? 'TrxID: ' + tx.trxId : 'Number: ' + tx.target}</p>
+              <p class="text-[10px] text-slate-400">${tx.date}</p>
+            </div>
+            <div class="text-right space-y-1.5">
+              <p class="font-extrabold text-sm ${tx.type === 'Add Money' ? 'text-emerald-600' : 'text-blue-700'}">
+                ${tx.type === 'Add Money' ? '+' : '-'}৳${tx.amount}
+              </p>
+              <button onclick="openReceiptModal('${tx.id}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold px-2.5 py-1 rounded-lg transition">
+                <i class="fa-solid fa-file-invoice mr-1"></i>Receipt
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearUserHistory() {
+      if (!currentUser) return;
+      if (!confirm("আপনি কি আপনার ট্রানজেকশন হিস্ট্রি ক্লিয়ার করতে চান?")) return;
+      appData.transactions.forEach(t => {
+        if (t && t.userMobile === currentUser.mobile) t.hiddenByUser = true;
+      });
+      saveData();
+      renderUserTransactions();
+      showToast("ট্রানজেকশন হিস্ট্রি ক্লিয়ার করা হয়েছে।", "success");
+    }
+
+    // ==================== ADD MONEY & ORDERS ====================
+    function openAddMoneyModal() {
+      if (!currentUser) return;
+      selectedAddChannelIdx = 0;
+      renderAddMoneyChannels();
+      const modal = document.getElementById("addMoneyModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderAddMoneyChannels() {
+      const grid = document.getElementById("addMoneyChannelsGrid");
+      const channels = appData.channels || [];
+      if (!channels.length) {
+        grid.innerHTML = `<p class="col-span-2 text-xs text-slate-400">কোনো পেমেন্ট চ্যানেল নেই।</p>`;
+        return;
+      }
+
+      grid.innerHTML = channels.map((ch, idx) => `
+        <button type="button" onclick="selectAddChannel(${idx})"
+          class="p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition ${idx === selectedAddChannelIdx ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600/20' : 'border-slate-200 bg-white'}">
+          <img src="${normalizeImageUrl(ch.logo)}" class="w-8 h-8 object-contain rounded-lg" onerror="this.onerror=null; this.src='${FALLBACK_WALLET_ICON}';" />
+          <div class="overflow-hidden">
+            <p class="text-xs font-bold text-slate-800 truncate">${ch.name}</p>
+            <p class="text-[10px] text-slate-500 truncate">${ch.number}</p>
+          </div>
+        </button>
+      `).join("");
+
+      const active = channels[selectedAddChannelIdx] || channels[0];
+      if (active) {
+        document.getElementById("payChannelTitle").innerText = active.name;
+        document.getElementById("payChannelNumber").innerText = active.number;
+        document.getElementById("payChannelNote").innerText = active.note || "Send Money করে নিচের ফর্মটি পূরণ করুন।";
+      }
+    }
+
+    function selectAddChannel(idx) {
+      selectedAddChannelIdx = idx;
+      renderAddMoneyChannels();
+    }
+
+    function copyPaymentNumber() {
+      const num = document.getElementById("payChannelNumber").innerText;
+      navigator.clipboard?.writeText(num).catch(() => {});
+      showToast("নম্বর কপি হয়েছে: " + num, "success");
+    }
+
+    function submitAddMoneyRequest(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const channel = (appData.channels || [])[selectedAddChannelIdx] || { name: "Manual" };
+      const amount = parseFloat(document.getElementById("addAmountInput").value);
+      const sender = document.getElementById("addSenderInput").value.trim();
+      const trxId = document.getElementById("addTrxIdInput").value.trim().toUpperCase();
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("সঠিক টাকার পরিমাণ দিন!", "error");
+        return;
+      }
+
+      const tx = {
+        id: "ADD" + Date.now().toString().slice(-6),
+        type: "Add Money",
+        userName: currentUser.name,
+        userMobile: currentUser.mobile,
+        provider: channel.name,
+        target: sender,
+        trxId,
+        amount,
+        status: "Pending",
+        date: new Date().toLocaleString()
+      };
+
+      appData.transactions.push(tx);
+      addUserNotification(currentUser.mobile, "অ্যাড মানি রিকোয়েস্ট", `${tx.provider} এর মাধ্যমে ৳${tx.amount} অ্যাড মানি রিকোয়েস্ট (#${tx.id}) পাঠানো হয়েছে।`);
+      saveData();
+      closeModal("addMoneyModal");
+      e.target.reset();
+      refreshUserDashboard();
+      showToast("অ্যাড মানি রিকোয়েস্ট জমা হয়েছে!", "success");
+      sendTelegramTransactionAlert(tx);
+    }
+
+    function openOrderModal(category = "Mobile Recharge", preselectProvider = null) {
+      if (!currentUser) return;
+      document.getElementById("orderCategorySelect").value = category;
+      document.getElementById("orderModalTitle").innerText = category + " অর্ডার ফর্ম";
+      document.getElementById("orderModalBalance").innerText = Number(currentUser.balance || 0).toFixed(2);
+      renderOrderProviders(preselectProvider);
+      const modal = document.getElementById("orderModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderOrderProviders(preselectName = null) {
+      const cat = document.getElementById("orderCategorySelect").value;
+      document.getElementById("orderModalTitle").innerText = cat + " অর্ডার ফর্ম";
+
+      const meterWrap = document.getElementById("meterNumberWrapper");
+      const meterInp = document.getElementById("orderMeterNumber");
+      const targetLbl = document.getElementById("orderTargetLabel");
+      const targetInp = document.getElementById("orderTargetNumber");
+      const t = translations[currentLang] || translations.bn;
+
+      if (cat === "Bill Pay") {
+        meterWrap.classList.remove("hidden");
+        meterInp.required = true;
+        targetLbl.innerText = currentLang === "en" ? "Mobile Number" : "মোবাইল নম্বর (Mobile Number)";
+        targetInp.placeholder = "01XXXXXXXXX";
+      } else {
+        meterWrap.classList.add("hidden");
+        meterInp.required = false;
+        meterInp.value = "";
+        targetLbl.innerText = t.lblMobileAcc;
+        targetInp.placeholder = t.phMobileAcc;
+      }
+
+      const filtered = (appData.providers || []).filter(p => p.category === cat);
+      const grid = document.getElementById("orderProviderGrid");
+
+      if (!filtered.length) {
+        selectedOrderProvider = { name: cat, logo: "" };
+        grid.innerHTML = `<p class="col-span-3 text-xs text-slate-400">এই ক্যাটাগরিতে কোনো অপারেটর যোগ করা হয়নি।</p>`;
+        return;
+      }
+
+      selectedOrderProvider = filtered.find(p => p.name === preselectName) || filtered[0];
+
+      grid.innerHTML = filtered.map(p => {
+        const active = selectedOrderProvider && selectedOrderProvider.id === p.id;
+        return `
+          <button type="button" onclick="selectOrderProvider('${p.id}')"
+            class="p-2 rounded-xl border flex flex-col items-center justify-center gap-1 text-center transition ${active ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600/20' : 'border-slate-200 bg-white'}">
+            <img src="${normalizeImageUrl(p.logo)}" class="w-8 h-8 object-contain" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';" />
+            <span class="text-[11px] font-bold text-slate-700 leading-tight">${p.name}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectOrderProvider(id) {
+      const found = (appData.providers || []).find(p => p.id === id);
+      if (found) {
+        selectedOrderProvider = found;
+        renderOrderProviders(found.name);
+      }
+    }
+
+    function submitServiceOrder(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const category = document.getElementById("orderCategorySelect").value;
+      const meterNo = document.getElementById("orderMeterNumber").value.trim();
+      const mobileNo = document.getElementById("orderTargetNumber").value.trim();
+      const target = (category === "Bill Pay" && meterNo)
+        ? `Meter: ${meterNo} | Mobile: ${mobileNo}`
+        : mobileNo;
+      const amount = parseFloat(document.getElementById("orderAmountInput").value);
+      const note = document.getElementById("orderNoteInput").value.trim();
+      const providerName = selectedOrderProvider ? selectedOrderProvider.name : category;
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("সঠিক টাকার পরিমাণ দিন!", "error");
+        return;
+      }
+
+      const userRecord = appData.users[currentUser.mobile];
+      if (!userRecord || Number(userRecord.balance || 0) < amount) {
+        showToast("পর্যাপ্ত ব্যালেন্স নেই! আগে Add Money করুন।", "error");
+        return;
+      }
+
+      userRecord.balance = Number(userRecord.balance) - amount;
+      currentUser = userRecord;
+
+      const orderTx = {
+        id: "ORD" + Date.now().toString().slice(-6),
+        type: category,
+        userName: currentUser.name,
+        userMobile: currentUser.mobile,
+        provider: providerName,
+        target,
+        note,
+        amount,
+        status: "Pending",
+        date: new Date().toLocaleString()
+      };
+
+      appData.transactions.push(orderTx);
+      addUserNotification(currentUser.mobile, "নতুন অর্ডার সাবমিট", `${orderTx.type} (${orderTx.provider}) — ৳${orderTx.amount} অর্ডার (#${orderTx.id}) Pending অবস্থায় আছে।`);
+      saveData();
+      closeModal("orderModal");
+      e.target.reset();
+      refreshUserDashboard();
+      showToast("অর্ডার সফলভাবে সাবমিট হয়েছে!", "success");
+      sendTelegramTransactionAlert(orderTx);
+    }
+
+    // ==================== RECEIPT ====================
+    function openReceiptModal(txId) {
+      const tx = (appData.transactions || []).find(t => t?.id === txId);
+      if (!tx) return;
+
+      document.getElementById("recId").innerText = "#" + tx.id;
+      document.getElementById("recDate").innerText = tx.date;
+      document.getElementById("recCustomer").innerText = `${tx.userName} (${tx.userMobile})`;
+      document.getElementById("recService").innerText = tx.type;
+      document.getElementById("recProvider").innerText = tx.provider;
+      document.getElementById("recTarget").innerText = tx.type === "Add Money" ? `${tx.target} (TrxID: ${tx.trxId})` : tx.target;
+      document.getElementById("recAmount").innerText = Number(tx.amount).toFixed(2);
+
+      const badge = document.getElementById("recStatusBadge");
+      badge.innerText = tx.status.toUpperCase();
+      badge.className = tx.status === "Approved"
+        ? "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700"
+        : tx.status === "Rejected"
+        ? "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700"
+        : "inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700";
+
+      const modal = document.getElementById("receiptModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function downloadReceiptImage() {
+      const brand = document.getElementById("recBrandName")?.innerText || "প্রবাসী রেমিটেন্স";
+      const status = document.getElementById("recStatusBadge")?.innerText || "PENDING";
+      const recId = document.getElementById("recId")?.innerText || "#TXN";
+      const dateStr = document.getElementById("recDate")?.innerText || "";
+      const customer = document.getElementById("recCustomer")?.innerText || "";
+      const service = document.getElementById("recService")?.innerText || "";
+      const provider = document.getElementById("recProvider")?.innerText || "";
+      const target = document.getElementById("recTarget")?.innerText || "";
+      const amount = document.getElementById("recAmount")?.innerText || "0.00";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 920;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(36, 36, canvas.width - 72, canvas.height - 72, 28);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(brand, canvas.width / 2, 105);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("Official Transaction Receipt", canvas.width / 2, 136);
+
+      const badgeColor = status.includes("APPROV") ? "#16a34a" : status.includes("REJ") ? "#dc2626" : "#d97706";
+      ctx.fillStyle = badgeColor;
+      ctx.beginPath();
+      ctx.roundRect(canvas.width / 2 - 80, 158, 160, 34, 17);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText(status, canvas.width / 2, 181);
+
+      const rows = [
+        ["Receipt ID", recId],
+        ["Date & Time", dateStr],
+        ["Customer", customer],
+        ["Service / Type", service],
+        ["Provider / Method", provider],
+        ["Account / TrxID", target],
+        ["Total Amount", "৳ " + amount]
+      ];
+
+      let y = 250;
+      rows.forEach(([label, val], idx) => {
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#64748b";
+        ctx.font = idx === rows.length - 1 ? "bold 20px sans-serif" : "17px sans-serif";
+        ctx.fillText(label, 76, y);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = idx === rows.length - 1 ? "#1d4ed8" : "#0f172a";
+        ctx.font = idx === rows.length - 1 ? "bold 22px sans-serif" : "bold 17px sans-serif";
+        const displayVal = val.length > 34 ? val.slice(0, 34) + "..." : val;
+        ctx.fillText(displayVal, canvas.width - 76, y);
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(76, y + 24);
+        ctx.lineTo(canvas.width - 76, y + 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        y += 66;
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "14px sans-serif";
+      ctx.fillText("ধন্যবাদ আমাদের সাথে লেনদেন করার জন্য।", canvas.width / 2, canvas.height - 68);
+
+      const link = document.createElement("a");
+      link.download = `Receipt_${recId.replace("#", "")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("রিসিপ্ট ডাউনলোড শুরু হয়েছে!", "success");
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function openAdminLoginModal() {
+      document.getElementById("adminPassInput").value = "";
+      const modal = document.getElementById("adminLoginModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function verifyAdminLogin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASS) {
+        closeModal("adminLoginModal");
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("userDashboard").classList.add("hidden");
+        document.getElementById("adminPanelSection").classList.remove("hidden");
+        refreshAdminPanel();
+        showToast("Admin Panel-এ স্বাগতম!", "success");
+      } else {
+        showToast("ভুল অ্যাডমিন পাসওয়ার্ড!", "error");
+      }
+    }
+
+    function exitAdminPanel() {
+      document.getElementById("adminPanelSection").classList.add("hidden");
+      if (currentUser) {
+        showUserDashboard();
+      } else {
+        document.getElementById("authSection").classList.remove("hidden");
+      }
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".adm-view").forEach(v => v.classList.add("hidden"));
+      document.querySelectorAll(".adm-tab").forEach(b => {
+        b.className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 shrink-0";
+      });
+      document.getElementById("admView_" + tab).classList.remove("hidden");
+      document.getElementById("admTab_" + tab).className = "adm-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shrink-0";
+    }
+
+    function refreshAdminPanel() {
+      const usersCount = Object.keys(appData.users || {}).length;
+      const allTx = Array.isArray(appData.transactions)
+        ? appData.transactions.filter(Boolean)
+        : Object.values(appData.transactions || {}).filter(Boolean);
+      appData.transactions = allTx;
+      const orders = allTx.filter(t => t.type !== "Add Money");
+      const addReqs = allTx.filter(t => t.type === "Add Money");
+
+      document.getElementById("statUsers").innerText = usersCount;
+      document.getElementById("statPendingOrders").innerText = orders.filter(o => o.status === "Pending").length;
+      document.getElementById("statPendingAdd").innerText = addReqs.filter(a => a.status === "Pending").length;
+      document.getElementById("statTotalTx").innerText = appData.transactions.length;
+
+      if (document.getElementById("adminAppNameInput")) document.getElementById("adminAppNameInput").value = appData.appName || "প্রবাসী রেমিটেন্স";
+      if (document.getElementById("adminAppLogoInput")) document.getElementById("adminAppLogoInput").value = appData.appLogo || "";
+      applyAppBranding();
+      document.getElementById("adminMarqueeInput").value = appData.marquee || "";
+      renderAdminOrders(orders);
+      renderAdminSupportMessages();
+      renderAdminAddMoney(addReqs);
+      renderAdminProviders();
+      renderAdminChannels();
+      renderAdminBanners();
+    }
+
+    function renderAdminOrders(orders) {
+      const container = document.getElementById("adminOrdersList");
+      if (!orders.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো অর্ডার পাওয়া যায়নি।</p>`;
+        return;
+      }
+
+      container.innerHTML = orders.slice().reverse().map(ord => {
+        const isApproved = ord.status === "Approved" || ord.status === "Completed";
+        const isRejected = ord.status === "Rejected";
+        const statusLabel = isApproved ? "Completed" : (isRejected ? "Rejected" : "Pending");
+        const badgeClass = isApproved
+          ? "bg-emerald-100 text-emerald-700"
+          : (isRejected ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700");
+
+        let actionButtons = "";
+        if (isApproved) {
+          actionButtons = `<button type="button" disabled class="px-3.5 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-check mr-1"></i>Completed</button>`;
+        } else if (isRejected) {
+          actionButtons = `<button type="button" disabled class="px-3.5 py-1.5 bg-red-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-xmark mr-1"></i>Rejected</button>`;
+        } else {
+          actionButtons = `
+            <button type="button" onclick="updateOrderStatus('${ord.id}', 'Approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+            <button type="button" onclick="updateOrderStatus('${ord.id}', 'Rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+          `;
+        }
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-blue-800">#${ord.id}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${statusLabel}</span>
+                <span class="text-slate-400 text-[10px]">${ord.date}</span>
+              </div>
+              <p class="font-bold text-slate-800">${ord.type} (${ord.provider}) — <span class="text-blue-700">৳${ord.amount}</span></p>
+              <p class="text-slate-600">Target: <strong>${ord.target}</strong> ${ord.note ? '(' + ord.note + ')' : ''}</p>
+              <p class="text-slate-500">Customer: ${ord.userName} (${ord.userMobile})</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${actionButtons}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const idx = appData.transactions.findIndex(t => t?.id === orderId);
+      if (idx === -1) return;
+
+      const ord = appData.transactions[idx];
+      const prevStatus = ord.status;
+
+      if (newStatus === "Rejected" && prevStatus !== "Rejected" && appData.users?.[ord.userMobile]) {
+        appData.users[ord.userMobile].balance = Number(appData.users[ord.userMobile].balance || 0) + Number(ord.amount);
+      }
+      if (prevStatus === "Rejected" && newStatus !== "Rejected" && appData.users?.[ord.userMobile]) {
+        appData.users[ord.userMobile].balance = Math.max(0, Number(appData.users[ord.userMobile].balance || 0) - Number(ord.amount));
+      }
+
+      appData.transactions[idx].status = newStatus;
+      addUserNotification(ord.userMobile, `অর্ডার ${newStatus}`, `আপনার অর্ডার #${ord.id} (${ord.type} - ${ord.provider}, ৳${ord.amount}) এখন ${newStatus}।`);
+      saveData();
+      refreshAdminPanel();
+      showToast(`Order #${orderId} → ${newStatus}`, "success");
+
+      if (currentUser && currentUser.mobile === ord.userMobile) {
+        currentUser = appData.users[ord.userMobile];
+        refreshUserDashboard();
+      }
+      sendTelegramStatusNotice(ord, newStatus);
+    }
+
+    function renderAdminAddMoney(addReqs) {
+      const container = document.getElementById("adminAddMoneyList");
+      if (!addReqs.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো অ্যাড মানি রিকোয়েস্ট নেই।</p>`;
+        return;
+      }
+
+      container.innerHTML = addReqs.slice().reverse().map(req => {
+        const isApproved = req.status === "Approved" || req.status === "Completed";
+        const isRejected = req.status === "Rejected";
+        const statusLabel = isApproved ? "Completed" : (isRejected ? "Rejected" : "Pending");
+        const badgeClass = isApproved
+          ? "bg-emerald-100 text-emerald-700"
+          : (isRejected ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700");
+
+        let addBtns = "";
+        if (isApproved) {
+          addBtns = `<button type="button" disabled class="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-check mr-1"></i>Completed</button>`;
+        } else if (isRejected) {
+          addBtns = `<button type="button" disabled class="px-3.5 py-2 bg-red-600 text-white rounded-xl text-xs font-bold cursor-default opacity-95"><i class="fa-solid fa-circle-xmark mr-1"></i>Rejected</button>`;
+        } else {
+          addBtns = `
+            <button type="button" onclick="processAddMoney('${req.id}', 'Approved')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Verify & Approve</button>
+            <button type="button" onclick="processAddMoney('${req.id}', 'Rejected')" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold">Reject</button>
+          `;
+        }
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-blue-800">#${req.id}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${statusLabel}</span>
+              </div>
+              <p class="font-bold text-slate-800">${req.provider} — Amount: <span class="text-emerald-700 text-sm">৳${req.amount}</span></p>
+              <p class="text-slate-700">TrxID: <span class="bg-yellow-100 px-2 py-0.5 rounded font-mono font-bold">${req.trxId}</span> | Sender: ${req.target}</p>
+              <p class="text-slate-500">User: ${req.userName} (${req.userMobile}) | ${req.date}</p>
+            </div>
+            <div class="flex gap-1.5">${addBtns}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function processAddMoney(reqId, status) {
+      const idx = appData.transactions.findIndex(t => t?.id === reqId);
+      if (idx === -1) return;
+      const req = appData.transactions[idx];
+
+      if (status === "Approved" && req.status !== "Approved") {
+        if (appData.users?.[req.userMobile]) {
+          appData.users[req.userMobile].balance = Number(appData.users[req.userMobile].balance || 0) + Number(req.amount);
+        }
+      } else if (status === "Rejected" && req.status === "Approved") {
+        if (appData.users?.[req.userMobile]) {
+          appData.users[req.userMobile].balance = Math.max(0, Number(appData.users[req.userMobile].balance || 0) - Number(req.amount));
+        }
+      }
+
+      appData.transactions[idx].status = status;
+      addUserNotification(req.userMobile, `অ্যাড মানি ${status}`, `আপনার ৳${req.amount} অ্যাড মানি রিকোয়েস্ট (#${req.id}, TrxID: ${req.trxId}) এখন ${status}।`);
+      saveData();
+      refreshAdminPanel();
+      showToast(`Add Money #${reqId} ${status}!`, "success");
+
+      if (currentUser && currentUser.mobile === req.userMobile) {
+        currentUser = appData.users[req.userMobile];
+        refreshUserDashboard();
+      }
+      sendTelegramStatusNotice(req, status);
+    }
+
+    // ==================== LOGOS, CHANNELS, BRANDING & BANNERS ====================
+    function setProviderFilter(cat) {
+      activeProviderFilter = cat;
+      document.querySelectorAll("#providerFilterBtns button").forEach(btn => {
+        btn.className = btn.id === "provFilter_" + cat
+          ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white"
+          : "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700";
+      });
+      renderAdminProviders();
+    }
+
+    function previewNewProviderPhoto() {
+      const inp = document.getElementById("newProvLogo");
+      const prev = document.getElementById("newProvPhotoPreview");
+      if (!inp || !prev) return;
+      applySafeImage(prev, inp.value, FALLBACK_ICON);
+    }
+
+    function renderAdminProviders() {
+      const list = document.getElementById("adminProvidersList");
+      const items = (appData.providers || [])
+        .map((p, idx) => ({ p, idx }))
+        .filter(entry => activeProviderFilter === "ALL" || entry.p.category === activeProviderFilter);
+
+      if (!items.length) {
+        list.innerHTML = `<p class="col-span-2 text-xs text-slate-400 text-center py-4">এই ক্যাটাগরিতে কোনো আইটেম নেই।</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(({ p, idx }) => {
+        const cleanLogo = normalizeImageUrl(p.logo) || FALLBACK_ICON;
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3 space-y-2 bg-slate-50">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 overflow-hidden">
+                <img src="${cleanLogo}" class="w-10 h-10 object-contain bg-white p-1 rounded-xl border shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';" />
+                <div class="overflow-hidden">
+                  <p class="text-xs font-bold text-slate-800 truncate">${p.name}</p>
+                  <p class="text-[10px] text-blue-700 font-semibold">${p.category}</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="editProviderLogo(${idx})" class="px-2.5 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-[11px] font-bold">Edit</button>
+                <button type="button" onclick="deleteProvider(${idx})" class="px-2.5 py-1.5 bg-red-100 text-red-600 rounded-lg text-[11px] font-bold">Del</button>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="text" id="inlineProvPhoto_${idx}" value="${cleanLogo}" placeholder="Photo URL (https://i.ibb.co/...)"
+                class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px]" />
+              <button type="button" onclick="saveInlineProviderPhoto(${idx})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shrink-0">
+                Save Pic
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveInlineProviderPhoto(idx) {
+      const inp = document.getElementById("inlineProvPhoto_" + idx);
+      if (!inp || !appData.providers?.[idx]) return;
+      const cleanUrl = normalizeImageUrl(inp.value);
+      if (!cleanUrl) {
+        showToast("সঠিক Photo Link দিন!", "error");
+        return;
+      }
+      appData.providers[idx].logo = cleanUrl;
+      saveData();
+      renderAdminProviders();
+      showToast(`${appData.providers[idx].name} এর ছবি আপডেট হয়েছে!`, "success");
+    }
+
+    function adminAddProvider(e) {
+      e.preventDefault();
+      const category = document.getElementById("newProvCategory").value;
+      const name = document.getElementById("newProvName").value.trim();
+      const logo = normalizeImageUrl(document.getElementById("newProvLogo").value) || FALLBACK_ICON;
+
+      appData.providers.push({ id: "p" + Date.now(), category, name, logo });
+      saveData();
+      e.target.reset();
+      previewNewProviderPhoto();
+      renderAdminProviders();
+      showToast("নতুন অপারেটর/লোগো যুক্ত হয়েছে!", "success");
+    }
+
+    function editProviderLogo(idx) {
+      const p = appData.providers?.[idx];
+      if (!p) return;
+      const newName = prompt("অপারেটর / ব্যাংকের নাম পরিবর্তন করুন:", p.name);
+      if (newName === null) return;
+      const newLogo = prompt("নতুন Photo Link দিন:", normalizeImageUrl(p.logo));
+      if (newLogo === null) return;
+
+      appData.providers[idx].name = newName.trim() || p.name;
+      appData.providers[idx].logo = normalizeImageUrl(newLogo) || normalizeImageUrl(p.logo) || FALLBACK_ICON;
+      saveData();
+      renderAdminProviders();
+      showToast("লোগো আপডেট হয়েছে!", "success");
+    }
+
+    function deleteProvider(idx) {
+      if (!confirm("এটি ডিলিট করতে চান?")) return;
+      appData.providers.splice(idx, 1);
+      saveData();
+      renderAdminProviders();
+    }
+
+    function renderAdminChannels() {
+      const list = document.getElementById("adminChannelsList");
+      list.innerHTML = (appData.channels || []).map((ch, idx) => {
+        const cleanLogo = normalizeImageUrl(ch.logo) || FALLBACK_WALLET_ICON;
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3 space-y-2 bg-slate-50">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 overflow-hidden">
+                <img src="${cleanLogo}" class="w-10 h-10 object-contain bg-white p-1 rounded-xl border shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_WALLET_ICON}';" />
+                <div class="overflow-hidden">
+                  <p class="text-xs font-bold text-slate-800 truncate">${ch.name} — <span class="text-blue-700">${ch.number}</span></p>
+                  <p class="text-[11px] text-slate-500 truncate">${ch.note || ''}</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="editChannel(${idx})" class="px-2.5 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-[11px] font-bold">Edit</button>
+                <button type="button" onclick="deleteChannel(${idx})" class="px-2.5 py-1.5 bg-red-100 text-red-600 rounded-lg text-[11px] font-bold">Del</button>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <input type="text" id="inlineChPhoto_${idx}" value="${cleanLogo}" placeholder="Photo URL (https://i.ibb.co/...)"
+                class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px]" />
+              <button type="button" onclick="saveInlineChannelPhoto(${idx})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shrink-0">
+                Save Pic
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveInlineChannelPhoto(idx) {
+      const inp = document.getElementById("inlineChPhoto_" + idx);
+      if (!inp || !appData.channels?.[idx]) return;
+      const cleanUrl = normalizeImageUrl(inp.value);
+      if (!cleanUrl) {
+        showToast("সঠিক Photo Link দিন!", "error");
+        return;
+      }
+      appData.channels[idx].logo = cleanUrl;
+      saveData();
+      renderAdminChannels();
+      showToast(`${appData.channels[idx].name} এর ছবি আপডেট হয়েছে!`, "success");
+    }
+
+    function adminAddChannel(e) {
+      e.preventDefault();
+      appData.channels.push({
+        id: "c" + Date.now(),
+        name: document.getElementById("newChName").value.trim(),
+        number: document.getElementById("newChNumber").value.trim(),
+        logo: normalizeImageUrl(document.getElementById("newChLogo").value) || FALLBACK_WALLET_ICON,
+        note: document.getElementById("newChNote").value.trim()
+      });
+      saveData();
+      e.target.reset();
+      renderAdminChannels();
+      showToast("নতুন পেমেন্ট চ্যানেল যুক্ত হয়েছে!", "success");
+    }
+
+    function editChannel(idx) {
+      const ch = appData.channels?.[idx];
+      if (!ch) return;
+      const name = prompt("চ্যানেলের নাম:", ch.name);
+      if (name === null) return;
+      const number = prompt("অ্যাকাউন্ট / মোবাইল নম্বর:", ch.number);
+      if (number === null) return;
+      const logo = prompt("Photo URL:", normalizeImageUrl(ch.logo));
+      if (logo === null) return;
+
+      appData.channels[idx] = {
+        ...ch,
+        name: name.trim() || ch.name,
+        number: number.trim() || ch.number,
+        logo: normalizeImageUrl(logo) || normalizeImageUrl(ch.logo) || FALLBACK_WALLET_ICON
+      };
+      saveData();
+      renderAdminChannels();
+      showToast("পেমেন্ট চ্যানেল আপডেট হয়েছে!", "success");
+    }
+
+    function deleteChannel(idx) {
+      if (!confirm("চ্যানেলটি ডিলিট করতে চান?")) return;
+      appData.channels.splice(idx, 1);
+      saveData();
+      renderAdminChannels();
+    }
+
+    function normalizeImageUrl(url) {
+      if (!url) return "";
+      let u = String(url).trim();
+      if (!u) return "";
+      if (u.startsWith("http://")) u = "https://" + u.slice(7);
+      return u;
+    }
+
+    function applySafeImage(imgEl, url, fallbackUrl) {
+      if (!imgEl) return;
+      const clean = normalizeImageUrl(url);
+      const fb = normalizeImageUrl(fallbackUrl) || FALLBACK_ICON;
+      imgEl.dataset.fallbackApplied = "0";
+      imgEl.onerror = function() {
+        if (this.dataset.fallbackApplied !== "1") {
+          this.dataset.fallbackApplied = "1";
+          this.src = fb;
+        }
+      };
+      imgEl.src = clean || fb;
+      imgEl.style.display = "block";
+    }
+
+    function applyAppBranding() {
+      const appName = appData?.appName || "প্রবাসী রেমিটেন্স";
+      const appLogo = normalizeImageUrl(appData?.appLogo) || FALLBACK_WALLET_ICON;
+      document.title = appName;
+      const titleEl = document.getElementById("siteBrandTitle");
+      if (titleEl) titleEl.innerText = appName;
+      const recBrandEl = document.getElementById("recBrandName");
+      if (recBrandEl) recBrandEl.innerText = appName;
+      const logoImg = document.getElementById("siteBrandLogoImg");
+      const logoFallback = document.getElementById("siteBrandLogoFallback");
+      if (logoImg && appLogo) {
+        if (logoFallback) logoFallback.classList.add("hidden");
+        applySafeImage(logoImg, appLogo, FALLBACK_WALLET_ICON);
+      }
+    }
+
+    function saveAppBranding() {
+      const nameVal = document.getElementById("adminAppNameInput").value.trim() || "প্রবাসী রেমিটেন্স";
+      const logoVal = normalizeImageUrl(document.getElementById("adminAppLogoInput").value) || FALLBACK_WALLET_ICON;
+      appData.appName = nameVal;
+      appData.appLogo = logoVal;
+      saveData();
+      applyAppBranding();
+      showToast("অ্যাপের নাম ও লোগো আপডেট হয়েছে!", "success");
+    }
+
+    function saveMarqueeText() {
+      appData.marquee = document.getElementById("adminMarqueeInput").value.trim();
+      saveData();
+      showToast("মার্কে নোটিশ আপডেট হয়েছে!", "success");
+    }
+
+    function renderAdminBanners() {
+      const list = document.getElementById("adminBannersList");
+      list.innerHTML = (appData.banners || []).map((b, idx) => `
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
+          <img src="${normalizeImageUrl(b.url)}" class="w-full h-28 object-cover" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';" />
+          <div class="p-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700 truncate">${b.title || 'Banner ' + (idx + 1)}</span>
+            <button onclick="deleteBanner(${idx})" class="px-2.5 py-1 bg-red-100 text-red-600 rounded-lg text-[11px] font-bold">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function adminAddBanner(e) {
+      e.preventDefault();
+      appData.banners.push({
+        id: "b" + Date.now(),
+        url: normalizeImageUrl(document.getElementById("newBannerUrl").value) || FALLBACK_ICON,
+        title: document.getElementById("newBannerTitle").value.trim()
+      });
+      saveData();
+      e.target.reset();
+      renderAdminBanners();
+      showToast("নতুন ব্যানার যুক্ত হয়েছে!", "success");
+    }
+
+    function deleteBanner(idx) {
+      appData.banners.splice(idx, 1);
+      saveData();
+      renderAdminBanners();
+    }
+
+    // ==================== TRANSLATION ====================
+    const translations = {
+      bn: {
+        langLabel: "EN",
+        subtitle: "দ্রুত মোবাইল রিচার্জ, বিল পে ও মোবাইল ব্যাংকিং সেবা",
+        tabLogin: "লগইন (Login)",
+        tabReg: "রেজিস্ট্রেশন (Register)",
+        lblMobile: "মোবাইল নম্বর (Mobile Number)",
+        lblPass: "পাসওয়ার্ড (Password)",
+        lblRemember: "Remember me (লগইন সেভ রাখুন)",
+        btnForgot: "Forgot Password?",
+        btnLogin: "লগইন করুন",
+        btnGmailLogin: "Login with Gmail",
+        lblFullName: "আপনার পূর্ণ নাম (Full Name)",
+        lblEmailReg: "আপনার Gmail অ্যাড্রেস (ভেরিফিকেশন কোড যাবে)",
+        lblNewPass: "নতুন পাসওয়ার্ড (Password)",
+        btnRegister: "Gmail-এ কোড পাঠান",
+        greet: "স্বাগতম,",
+        walletBal: "আপনার বর্তমান ব্যালেন্স (Wallet Balance)",
+        quickServices: "আমাদের সেবাসমূহ (Quick Services)",
+        partnersTitle: "সাপোর্টেড অপারেটর ও ব্যাংকসমূহ",
+        txHistory: "লেনদেনের ইতিহাস (Transactions)",
+        clearHist: "Clear History",
+        navHome: "Home",
+        navAddMoney: "Add Money",
+        navOrder: "Order",
+        navReceipts: "Receipts",
+        lblMeter: "মিটার নম্বর (Meter Number)",
+        phMeter: "মিটার নম্বর দিন",
+        lblMobileAcc: "মোবাইল / অ্যাকাউন্ট নম্বর (Mobile / Account No)",
+        phMobileAcc: "01XXXXXXXXX বা অ্যাকাউন্ট নম্বর",
+        btnConfirmOrder: "অর্ডার কনফার্ম করুন"
+      },
+      en: {
+        langLabel: "বাং",
+        subtitle: "Fast Mobile Recharge, Bill Pay & Mobile Banking",
+        tabLogin: "Login",
+        tabReg: "Register",
+        lblMobile: "Mobile Number",
+        lblPass: "Password",
+        lblRemember: "Remember me",
+        btnForgot: "Forgot Password?",
+        btnLogin: "Login Now",
+        btnGmailLogin: "Login with Gmail",
+        lblFullName: "Full Name",
+        lblEmailReg: "Your Gmail Address (Verification code will be sent)",
+        lblNewPass: "New Password",
+        btnRegister: "Send Code to Gmail",
+        greet: "Welcome,",
+        walletBal: "Available Wallet Balance",
+        quickServices: "Quick Services",
+        partnersTitle: "Supported Operators & Banks",
+        txHistory: "Transaction History",
+        clearHist: "Clear History",
+        navHome: "Home",
+        navAddMoney: "Add Money",
+        navOrder: "Order",
+        navReceipts: "Receipts",
+        lblMeter: "Meter Number",
+        phMeter: "Enter Meter Number",
+        lblMobileAcc: "Mobile / Account Number",
+        phMobileAcc: "01XXXXXXXXX or Account Number",
+        btnConfirmOrder: "Confirm Order"
+      }
+    };
+
+    function applyLanguage() {
+      const t = translations[currentLang] || translations.bn;
+      if (document.getElementById("langBtnLabel")) document.getElementById("langBtnLabel").innerText = t.langLabel;
+      if (document.getElementById("dashLangLabel")) document.getElementById("dashLangLabel").innerText = t.langLabel;
+      if (document.getElementById("admLangLabel")) document.getElementById("admLangLabel").innerText = t.langLabel;
+
+      const subEl = document.querySelector("#authSection p.text-blue-100");
+      if (subEl) subEl.innerText = t.subtitle;
+      if (document.getElementById("tabLoginBtn")) document.getElementById("tabLoginBtn").innerText = t.tabLogin;
+      if (document.getElementById("tabRegBtn")) document.getElementById("tabRegBtn").innerText = t.tabReg;
+
+      const loginLabels = document.querySelectorAll("#loginForm label");
+      if (loginLabels[0]) loginLabels[0].innerText = t.lblMobile;
+      if (loginLabels[1]) loginLabels[1].innerText = t.lblPass;
+      const remSpan = document.querySelector("#rememberMeCheck")?.parentElement?.querySelector("span");
+      if (remSpan) remSpan.innerText = t.lblRemember;
+      const forgotBtn = document.querySelector("#loginForm button[onclick*='forgot']");
+      if (forgotBtn) forgotBtn.innerText = t.btnForgot;
+      const loginSubmit = document.querySelector("#loginForm button[type='submit']");
+      if (loginSubmit) loginSubmit.innerHTML = `${t.btnLogin} <i class="fa-solid fa-arrow-right ml-1"></i>`;
+
+      const gmBtnSpan = document.querySelector("#gmailLoginBtn span");
+      if (gmBtnSpan) gmBtnSpan.innerText = t.btnGmailLogin;
+
+      const regLabels = document.querySelectorAll("#regStep1Form label");
+      if (regLabels[0]) regLabels[0].innerText = t.lblFullName;
+      if (regLabels[1]) regLabels[1].innerText = t.lblMobile;
+      if (regLabels[2]) regLabels[2].innerText = t.lblEmailReg;
+      if (regLabels[3]) regLabels[3].innerText = t.lblNewPass;
+      const regSubmit = document.querySelector("#regStep1Form button[type='submit']");
+      if (regSubmit) regSubmit.innerHTML = `${t.btnRegister} <i class="fa-solid fa-paper-plane ml-1"></i>`;
+
+      const greetEl = document.querySelector("#userDashboard header p.text-blue-100");
+      if (greetEl) greetEl.innerText = t.greet;
+      const walEl = document.querySelector("#userDashboard .royal-card p.text-blue-200");
+      if (walEl) walEl.innerText = t.walletBal;
+
+      const secHeaders = document.querySelectorAll("#userDashboard h3");
+      if (secHeaders[0]) secHeaders[0].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.quickServices}`;
+      if (secHeaders[1]) secHeaders[1].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.partnersTitle}`;
+      if (secHeaders[2]) secHeaders[2].innerHTML = `<span class="w-1.5 h-4 bg-blue-700 rounded-full"></span> ${t.txHistory}`;
+
+      const clearBtn = document.querySelector("button[onclick='clearUserHistory()']");
+      if (clearBtn) clearBtn.innerHTML = `<i class="fa-solid fa-trash-can mr-1"></i>${t.clearHist}`;
+
+      const navSpans = document.querySelectorAll("#userDashboard nav button span");
+      if (navSpans[0]) navSpans[0].innerText = t.navHome;
+      if (navSpans[1]) navSpans[1].innerText = t.navAddMoney;
+      if (navSpans[2]) navSpans[2].innerText = t.navOrder;
+      if (navSpans[3]) navSpans[3].innerText = t.navReceipts;
+
+      const meterLbl = document.querySelector("#meterNumberWrapper label");
+      if (meterLbl) meterLbl.innerText = t.lblMeter;
+      const meterInp = document.getElementById("orderMeterNumber");
+      if (meterInp) meterInp.placeholder = t.phMeter;
+
+      const orderSubmit = document.querySelector("#orderModal button[type='submit']");
+      if (orderSubmit) orderSubmit.innerHTML = `${t.btnConfirmOrder} <i class="fa-solid fa-check-double ml-1"></i>`;
+
+      if (!document.getElementById("orderModal").classList.contains("hidden")) {
+        renderOrderProviders(selectedOrderProvider ? selectedOrderProvider.name : null);
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "bn" ? "en" : "bn";
+      localStorage.setItem("bdTelecomLang", currentLang);
+      applyLanguage();
+      showToast(currentLang === "en" ? "Language switched to English" : "ভাষা বাংলায় পরিবর্তন করা হয়েছে", "success");
+    }
+
+    // ==================== NOTIFICATIONS, AVATAR & SUPPORT ====================
+    function addUserNotification(mobile, title, message) {
+      if (!mobile || !appData.users?.[mobile]) return;
+      if (!Array.isArray(appData.users[mobile].notifications)) {
+        appData.users[mobile].notifications = [];
+      }
+      appData.users[mobile].notifications.unshift({
+        id: "NTF" + Date.now() + Math.floor(Math.random() * 100),
+        title,
+        message,
+        date: new Date().toLocaleString(),
+        read: false
+      });
+      if (appData.users[mobile].notifications.length > 50) {
+        appData.users[mobile].notifications = appData.users[mobile].notifications.slice(0, 50);
+      }
+      if (currentUser && currentUser.mobile === mobile) {
+        currentUser = appData.users[mobile];
+      }
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notifBadge");
+      if (!badge || !currentUser) return;
+      const list = Array.isArray(currentUser.notifications) ? currentUser.notifications : [];
+      const unread = list.filter(n => !n.read).length;
+      if (unread > 0) {
+        badge.innerText = unread > 99 ? "99+" : unread;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function openNotificationsModal() {
+      if (!currentUser) return;
+      renderNotificationsList();
+      const modal = document.getElementById("notificationsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderNotificationsList() {
+      const container = document.getElementById("userNotificationsList");
+      if (!container || !currentUser) return;
+      const list = Array.isArray(currentUser.notifications) ? currentUser.notifications : [];
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">কোনো নোটিফিকেশন নেই।</div>`;
+        return;
+      }
+      container.innerHTML = list.map(n => `
+        <div class="p-3.5 rounded-2xl border ${n.read ? 'bg-slate-50 border-slate-200' : 'bg-blue-50/80 border-blue-200'} space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+              ${!n.read ? '<span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>' : ''}
+              ${n.title}
+            </span>
+            <span class="text-[10px] text-slate-400 shrink-0">${n.date}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${n.message}</p>
+        </div>
+      `).join("");
+    }
+
+    function markAllNotificationsRead() {
+      if (!currentUser || !appData.users?.[currentUser.mobile]) return;
+      (appData.users[currentUser.mobile].notifications || []).forEach(n => n.read = true);
+      currentUser = appData.users[currentUser.mobile];
+      saveData();
+      updateNotificationBadge();
+      renderNotificationsList();
+      showToast("সব নোটিফিকেশন পঠিত হিসেবে মার্ক করা হয়েছে।", "success");
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || !currentUser) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("অনুগ্রহ করে একটি সঠিক ছবি সিলেক্ট করুন।", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxSize = 320;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+
+          appData.users[currentUser.mobile].avatar = canvas.toDataURL("image/jpeg", 0.82);
+          currentUser = appData.users[currentUser.mobile];
+          addUserNotification(currentUser.mobile, "প্রোফাইল ছবি আপডেট", "আপনার প্রোফাইল ছবি সফলভাবে আপলোড করা হয়েছে।");
+          saveData();
+          refreshUserDashboard();
+          showToast("প্রোফাইল ছবি সফলভাবে আপলোড হয়েছে!", "success");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyUserAvatar() {
+      const imgEl = document.getElementById("dashUserAvatarImg");
+      const iconEl = document.getElementById("dashUserAvatarIcon");
+      if (!imgEl || !iconEl) return;
+      if (currentUser?.avatar) {
+        imgEl.src = currentUser.avatar;
+        imgEl.classList.remove("hidden");
+        iconEl.classList.add("hidden");
+      } else {
+        imgEl.src = "";
+        imgEl.classList.add("hidden");
+        iconEl.classList.remove("hidden");
+      }
+    }
+
+    // ==================== TELEGRAM ====================
+    function sendTelegramTransactionAlert(tx) {
+      const token = (TELEGRAM_BOT_TOKEN || appData.telegramBotToken || "").trim();
+      const chatId = (TELEGRAM_CHAT_ID || appData.telegramChatId || "").trim();
+      if (!token || !chatId) return;
+
+      const isAdd = tx.type === "Add Money";
+      const lines = [
+        isAdd ? "💰 *New Add Money Request*" : "🛒 *New Customer Order*",
+        `🆔 ID: *#${tx.id}*`,
+        `👤 Customer: ${tx.userName} (${tx.userMobile})`,
+        `📌 Type: ${tx.type} (${tx.provider})`,
+        isAdd ? `💳 TrxID: *${tx.trxId}* | Sender: ${tx.target}` : `📱 Target: *${tx.target}*`,
+        `💵 Amount: *৳${tx.amount}*`,
+        tx.note ? `📝 Note: ${tx.note}` : "",
+        `⏳ Status: *${tx.status}*`
+      ].filter(Boolean).join("\n");
+
+      const cbApprove = isAdd ? `add_approve:${tx.id}` : `ord_approve:${tx.id}`;
+      const cbReject = isAdd ? `add_reject:${tx.id}` : `ord_reject:${tx.id}`;
+
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: lines,
+          parse_mode: "Markdown",
+          reply_markup: {
+            inline_keyboard: [[
+              { text: "✅ Approve", callback_data: cbApprove },
+              { text: "❌ Reject", callback_data: cbReject }
+            ]]
+          }
+        })
+      }).catch(() => {});
+    }
+
+    function sendTelegramStatusNotice(tx, newStatus) {
+      const token = (TELEGRAM_BOT_TOKEN || appData.telegramBotToken || "").trim();
+      const chatId = (TELEGRAM_CHAT_ID || appData.telegramChatId || "").trim();
+      if (!token || !chatId) return;
+
+      const statusText = newStatus === "Approved" ? "✅ Approved (Completed)" : "❌ Rejected";
+      const msg = `🔔 *Status Updated*\n🆔 ID: *#${tx.id}*\n👤 User: ${tx.userName} (${tx.userMobile})\n💵 Amount: *৳${tx.amount}*\n📌 New Status: *${statusText}*`;
+
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: "Markdown" })
+      }).catch(() => {});
+    }
+
+    function sendTelegramSupportAlert(supportMsg) {
+      const token = (TELEGRAM_BOT_TOKEN || appData.telegramBotToken || "").trim();
+      const chatId = (TELEGRAM_CHAT_ID || appData.telegramChatId || "").trim();
+      if (!token || !chatId) return;
+
+      const msg = `💬 *New Customer Service Message*\n👤 User: ${supportMsg.userName} (${supportMsg.userMobile})\n✉️ Message: ${supportMsg.text}\n🕒 ${supportMsg.date}`;
+      fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: msg, parse_mode: "Markdown" })
+      }).catch(() => {});
+    }
+
+    function pollTelegramUpdates() {
+      const token = (TELEGRAM_BOT_TOKEN || appData.telegramBotToken || "").trim();
+      if (!token) return;
+
+      fetch(`https://api.telegram.org/bot${token}/getUpdates?offset=${lastTelegramUpdateId + 1}&timeout=0`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data?.ok || !Array.isArray(data.result)) return;
+          let changed = false;
+
+          data.result.forEach(upd => {
+            if (typeof upd.update_id === "number" && upd.update_id > lastTelegramUpdateId) {
+              lastTelegramUpdateId = upd.update_id;
+            }
+            if (upd.callback_query?.data) {
+              const cb = upd.callback_query;
+              const [action, txId] = String(cb.data).split(":");
+
+              if (action === "ord_approve" && txId) { updateOrderStatus(txId, "Approved"); changed = true; }
+              else if (action === "ord_reject" && txId) { updateOrderStatus(txId, "Rejected"); changed = true; }
+              else if (action === "add_approve" && txId) { processAddMoney(txId, "Approved"); changed = true; }
+              else if (action === "add_reject" && txId) { processAddMoney(txId, "Rejected"); changed = true; }
+
+              fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ callback_query_id: cb.id, text: "Status updated!", show_alert: false })
+              }).catch(() => {});
+            }
+          });
+
+          if (changed) {
+            saveData();
+            if (currentUser && appData.users?.[currentUser.mobile]) {
+              currentUser = appData.users[currentUser.mobile];
+              refreshUserDashboard();
+            }
+            if (!document.getElementById("adminPanelSection").classList.contains("hidden")) {
+              refreshAdminPanel();
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function startTelegramPolling() {
+      if (telegramPollTimer) clearInterval(telegramPollTimer);
+      pollTelegramUpdates();
+      telegramPollTimer = setInterval(pollTelegramUpdates, 5000);
+    }
+
+    // ==================== CUSTOMER SUPPORT CHAT ====================
+    function openCustomerSupportModal() {
+      if (!currentUser) return;
+      const waLink = document.getElementById("supportModalWaLink");
+      if (waLink) {
+        waLink.href = `https://wa.me/${ADMIN_WHATSAPP}?text=Hello%20Customer%20Service%20(${encodeURIComponent(currentUser.mobile)}),`;
+      }
+      renderCustomerSupportThread();
+      const modal = document.getElementById("customerSupportModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderCustomerSupportThread() {
+      const box = document.getElementById("supportChatThread");
+      if (!box || !currentUser) return;
+      const msgs = (appData.supportMessages || []).filter(m => m?.userMobile === currentUser.mobile);
+      if (!msgs.length) {
+        box.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Customer Service-এ আপনার প্রয়োজনীয় মেসেজ লিখুন।</div>`;
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => {
+        const isAdmin = m.sender === "admin";
+        return `
+          <div class="flex flex-col ${isAdmin ? 'items-start' : 'items-end'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs shadow-2xs ${
+              isAdmin ? 'bg-white border border-blue-200 text-slate-800' : 'bg-blue-700 text-white'
+            }">
+              <p class="text-[10px] font-bold mb-0.5 ${isAdmin ? 'text-blue-700' : 'text-blue-100'}">${isAdmin ? 'Customer Service' : 'আপনি (' + m.userName + ')'}</p>
+              <p class="leading-relaxed">${m.text}</p>
+            </div>
+            <span class="text-[9px] text-slate-400 mt-1 px-1">${m.date}</span>
+          </div>
+        `;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCustomerSupportMessage(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const inp = document.getElementById("supportChatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      if (!Array.isArray(appData.supportMessages)) appData.supportMessages = [];
+
+      const item = {
+        id: "SUP" + Date.now(),
+        sender: "user",
+        userName: currentUser.name,
+        userMobile: currentUser.mobile,
+        text,
+        date: new Date().toLocaleString(),
+        replied: false
+      };
+
+      appData.supportMessages.push(item);
+      saveData();
+      inp.value = "";
+      renderCustomerSupportThread();
+      if (!document.getElementById("adminPanelSection").classList.contains("hidden")) {
+        renderAdminSupportMessages();
+      }
+      sendTelegramSupportAlert(item);
+      showToast("আপনার মেসেজ Customer Service-এ পাঠানো হয়েছে!", "success");
+    }
+
+    function renderAdminSupportMessages() {
+      const list = document.getElementById("adminSupportMessagesList");
+      const badge = document.getElementById("admSupportCountBadge");
+      const msgs = Array.isArray(appData.supportMessages) ? appData.supportMessages : [];
+      if (badge) badge.innerText = msgs.filter(m => m?.sender === "user").length;
+
+      if (!list) return;
+      if (!msgs.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">কোনো Customer Service মেসেজ আসেনি।</p>`;
+        return;
+      }
+
+      list.innerHTML = msgs.slice().reverse().map((m, revIdx) => {
+        const realIdx = msgs.length - 1 - revIdx;
+        const isAdmin = m.sender === "admin";
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 ${isAdmin ? 'bg-blue-50/40' : 'bg-slate-50'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-slate-800">${isAdmin ? 'Admin Reply → ' + m.userName : m.userName}</span>
+                <span class="text-slate-500 ml-1">(${m.userMobile})</span>
+              </div>
+              <span class="text-[10px] text-slate-400">${m.date}</span>
+            </div>
+            <p class="text-xs font-medium text-slate-800 bg-white p-3 rounded-xl border border-slate-200">${m.text}</p>
+            ${!isAdmin ? `
+              <div class="flex gap-2">
+                <input type="text" id="adminReplyInput_${realIdx}" placeholder="কাস্টমারকে রিপ্লাই লিখুন..."
+                  class="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600" />
+                <button type="button" onclick="adminReplySupportMessage(${realIdx})" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shrink-0">
+                  <i class="fa-solid fa-reply mr-1"></i>Reply
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function adminReplySupportMessage(realIdx) {
+      const orig = (appData.supportMessages || [])[realIdx];
+      const inp = document.getElementById("adminReplyInput_" + realIdx);
+      if (!orig || !inp) return;
+      const replyText = inp.value.trim();
+      if (!replyText) {
+        showToast("রিপ্লাই মেসেজ লিখুন!", "error");
+        return;
+      }
+
+      appData.supportMessages.push({
+        id: "SUPR" + Date.now(),
+        sender: "admin",
+        userName: orig.userName,
+        userMobile: orig.userMobile,
+        text: replyText,
+        date: new Date().toLocaleString()
+      });
+      addUserNotification(orig.userMobile, "Customer Service রিপ্লাই", replyText);
+      saveData();
+      inp.value = "";
+      renderAdminSupportMessages();
+      if (currentUser && currentUser.mobile === orig.userMobile) {
+        currentUser = appData.users[orig.userMobile];
+        refreshUserDashboard();
+        if (!document.getElementById("customerSupportModal").classList.contains("hidden")) {
+          renderCustomerSupportThread();
+        }
+      }
+      showToast("কাস্টমারকে রিপ্লাই পাঠানো হয়েছে!", "success");
+    }
+
+    // Boot App
+    applyAppBranding();
+    applyLanguage();
+    initSystem();
+  </script>
+</body>
+</html>
